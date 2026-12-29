@@ -46,3 +46,27 @@ Reproduce offline with `npm ci` on Node 24 and `npm run check:ci`. The recovery 
 - **6, 9, 10, 16**. Preserve CONTRIBUTING's reviewed version and changelog in the PR. Automated changeset commits to main would bypass that process. Check the npm version on PRs. Check the [OIDC package exchange](https://api-docs.npmjs.com/) on pushes and discard its token, serialize publication, verify the registry and retain historical release repair. The exchange verifies the package mapping. [Direct publish permission](https://docs.npmjs.com/trusted-publishers/) remains a separate npm setting. No secrets or publishing on PRs.
 - **13–15**. There are no container images to build. Run the native OS matrix, actionlint with ShellCheck and zizmor, scheduled and per-change npm audits, pack size and entry checks. Audit the entire dependency tree at high severity and the runtime tree at low.
 - **17**. [GitHub's rerun endpoint](https://docs.github.com/en/rest/actions/workflow-runs#re-run-failed-jobs-from-a-workflow-run) includes dependent jobs. A step retry library cannot start a runner. Use the [default branch workflow_run handler](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run) with no PR checkout, cache or artifacts. Only read requests can retry on transient errors. The write is sent once. CI_RECOVERY_VERBOSE and NPM_RELEASE_VERBOSE enable additional diagnostics when set to 1. The live handler becomes available on the default branch after merge.
+
+## Follow-up on PR 94 at 30b1538
+
+The seven PR runs through 16:37 UTC are listed in [pr-runs.json](pr-runs.json). The numbered ZIPs include the available GitHub logs for the cancelled attempts and the intervening passes. In 52561461515, 52562472566 and 52565597818, the public macOS x64 npm cache key is replaced by a label. Gitleaks matched 44 occurrences of the lockfile hash as generic API keys. No job output lines were removed. The full key is reproducible from the workflow and package-lock.json. The scan rules are unchanged.
+
+| UTC on 29 December | Evidence |
+| --- | --- |
+| 16:20:46 | [Run 52562472566](https://github.com/link-foundation/use-m/actions/runs/52562472566) passed all 15 matrix jobs on 39b3fec. |
+| 16:37:17–28 | The session log commit triggered [52565597818](https://github.com/link-foundation/use-m/actions/runs/52565597818) with the same workflow and dependencies. |
+| 16:42:29–16:43:35 | [Bun on Intel macOS](https://github.com/link-foundation/use-m/actions/runs/52565597818/job/162644173417) ran on runner 1000464444. Lines 191 and 194 of `12_Test on bun (macos-26-intel).txt` show downloads enabled and 454 packages installed. |
+| 16:44:07–16:45:48 | Lines 399, 430 and 561 report missing Chrome 155.0.8059.39 at launch. Lines 1286–1291 show failures in built-ins, relative paths and esm.sh polyfills alongside 699 passes. |
+| 16:50:11 | Line 191 of `0_Pipeline status.txt` correctly reports `test (failure)`. The other 14 matrix jobs passed. The aggregate CLI log has the browser errors at lines 1718, 1749 and 1880 and the status error at 11220. See [job inventory](52565597818.tsv), [test annotations](162644173417.json) and [gate annotations](162651841059.json). |
+
+### Root cause and reproduction
+
+The workflow used a successful npm install as evidence of a usable Chrome. [Puppeteer 25.13.0's installer](https://github.com/puppeteer/puppeteer/blob/puppeteer-v25.13.0/packages/puppeteer/install.mjs) catches download errors and exits successfully by design ([upstream change](https://github.com/puppeteer/puppeteer/pull/15319)). npm hides that output. The runner log cannot distinguish a failed transfer from a partial extraction or another cache problem. This was an assigned runner with real test failures, so replaying the job through the acquisition handler would be incorrect.
+
+The [upstream report and offline reproduction](https://github.com/puppeteer/puppeteer/issues/15318#issuecomment-8193121105) simulate a partial cache by creating the pinned build directory without its executable. With that fixture, postinstall returned 0 and the explicit installer returned 1. The Chrome policy test failed on the old workflow because it had no preparation step. The test now checks ordering, and two additional cases simulate an installer that reports success without an executable and repeated download failures.
+
+### Decision and verification
+
+[setup-chrome](https://github.com/browser-actions/setup-chrome) can provision a specified version, but would need to track the Puppeteer pin separately. A system Chrome can also drift. Use [Puppeteer's own CLI](https://pptr.dev/guides/installation) from the installed package. Skip implicit downloads, install just Chrome under Node 24, check the executable and set `PUPPETEER_EXECUTABLE_PATH` for all three suites. Each retry gets a fresh runner temp directory so an interrupted extraction cannot poison the next attempt. The third failure stops the job. Tests still run once. Installer errors go to the job log. Set `CI_CHROME_VERBOSE=1` for cache and platform details.
+
+The change applies to all 12 Node and Bun combinations, including the alternate macOS pool. Deno does not launch browsers. The template remains at 454b633 and has no Puppeteer installation in its workflows or scripts. The linked pipeline guidance was unchanged. Local checks passed for all 51 focused Jest tests, 23 Bun policy tests, 23 Deno policy steps, actionlint, zizmor and the archive scan.
