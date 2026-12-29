@@ -198,6 +198,17 @@ describe('release workflow policy', () => {
     expect(workflowText).toContain('npm run check:ci')
   })
 
+  test('allows one npm cache writer per platform on main', () => {
+    const job = jobBlocks(readText(releaseWorkflowPath)).get('test')
+    expect(job).not.toContain('cache: npm')
+    expect(job).toContain('actions/cache/restore@')
+    expect(job.match(/actions\/cache\/save@/g)).toHaveLength(1)
+    const save = job.slice(job.indexOf('- name: Save npm downloads'), job.indexOf('uses: actions/cache/save@'))
+    expect(save).toContain("github.event_name == 'push' && matrix.runtime == 'node'")
+    expect(save).toContain("matrix.node-version == '24.x' && steps.npm-cache.outputs.cache-hit != 'true'")
+    expect(job).toContain('steps.npm-cache.outputs.cache-primary-key')
+  })
+
   test('uses current action versions and explicit job timeouts', () => {
     const workflowText = readText(releaseWorkflowPath)
     const jobs = jobBlocks(workflowText)

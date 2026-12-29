@@ -189,7 +189,14 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24.x
-          cache: npm
+          package-manager-cache: false
+
+      - name: Restore npm downloads
+        id: npm-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/npm-cache
+          key: root-npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
 
       - name: Setup Bun
         if: matrix.runtime == 'bun'
@@ -204,7 +211,21 @@ jobs:
           deno-version: v2.x
 
       - name: Install dependencies
+        env:
+          npm_config_cache: ${{ runner.temp }}/npm-cache
+          PUPPETEER_SKIP_DOWNLOAD: ${{ matrix.runtime == 'deno' }}
         run: npm ci --no-audit --no-fund
+
+      # All five runtimes share an immutable key per platform. Only the
+      # default branch's Node 24 job should populate it after a miss.
+      - name: Save npm downloads
+        if: >-
+          github.event_name == 'push' && matrix.runtime == 'node' &&
+          matrix.node-version == '24.x' && steps.npm-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/npm-cache
+          key: ${{ steps.npm-cache.outputs.cache-primary-key }}
 
       - name: Select Node.js under test
         if: matrix.runtime == 'node' && matrix.node-version != '24.x'
@@ -288,6 +309,8 @@ jobs:
           package-manager-cache: false
 
       - name: Install dependencies
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
         run: npm ci --no-audit --no-fund
 
       - name: Verify only use-m is publishable
