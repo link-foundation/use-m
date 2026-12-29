@@ -1,6 +1,10 @@
 {
   "nodeModulesDir": "none",
   "lock": false,
+  "imports": {
+    "command-stream": "npm:command-stream@0.0.5",
+    "esbuild": "npm:esbuild@0.25.12"
+  },
   "tasks": {
     "test": "deno test --allow-all tests/*.test.mjs"
   },
