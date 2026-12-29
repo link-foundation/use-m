@@ -1,0 +1,19 @@
+162527159632	Lint workflows	success	2026-12-29T13:34:46Z	2026-12-29T13:34:55Z
+162527160041	Test on Node.js 22.x (macos-latest)	success	2026-12-29T13:45:46Z	2026-12-29T13:48:02Z
+162527160304	Test on bun (macos-latest)	cancelled	2026-12-29T13:34:45Z	2026-12-29T14:09:40Z
+162527160397	Test on deno (macos-latest)	success	2026-12-29T13:51:32Z	2026-12-29T13:52:36Z
+162527160458	Test on bun (ubuntu-24.04)	success	2026-12-29T13:34:47Z	2026-12-29T13:35:36Z
+162527160511	Test on deno (ubuntu-24.04)	success	2026-12-29T13:34:47Z	2026-12-29T13:35:30Z
+162527160532	Test on Node.js 22.x (ubuntu-24.04)	success	2026-12-29T13:34:47Z	2026-12-29T13:36:15Z
+162527160555	Test on Node.js 20.x (windows-latest)	success	2026-12-29T13:34:59Z	2026-12-29T13:38:43Z
+162527160558	Test on Node.js 24.x (macos-latest)	success	2026-12-29T13:40:05Z	2026-12-29T13:42:43Z
+162527160599	Test on Node.js 20.x (ubuntu-24.04)	success	2026-12-29T13:34:46Z	2026-12-29T13:36:11Z
+162527160713	Test on Node.js 24.x (ubuntu-24.04)	success	2026-12-29T13:34:46Z	2026-12-29T13:36:19Z
+162527160736	Test on Node.js 24.x (windows-latest)	success	2026-12-29T13:34:59Z	2026-12-29T13:39:01Z
+162527160783	Test on Node.js 22.x (windows-latest)	success	2026-12-29T13:36:48Z	2026-12-29T13:40:36Z
+162527160787	Test on bun (windows-latest)	success	2026-12-29T13:36:29Z	2026-12-29T13:38:37Z
+162527160804	Test on Node.js 20.x (macos-latest)	success	2026-12-29T14:05:06Z	2026-12-29T14:07:39Z
+162527161149	Test on deno (windows-latest)	success	2026-12-29T13:37:02Z	2026-12-29T13:39:03Z
+162527162266	Check the package version is unpublished	skipped	2026-12-29T13:34:45Z	2026-12-29T13:34:44Z
+162548222167	Pipeline status	failure	2026-12-29T14:10:46Z	2026-12-29T14:10:49Z	Fail when a required job did not succeed
+162548224269	Publish to npm	skipped	2026-12-29T14:09:41Z	2026-12-29T14:09:40Z
