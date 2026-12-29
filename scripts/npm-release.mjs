@@ -9,6 +9,7 @@
 // in one tested place.
 //
 // Usage:
+//   node scripts/npm-release.mjs preflight
 //   node scripts/npm-release.mjs check-unpublished [--version <v>]
 //   node scripts/npm-release.mjs status   [--version <v>]
 //   node scripts/npm-release.mjs wait     [--version <v>] [--timeout-seconds 900] [--interval-seconds 15]
@@ -29,6 +30,38 @@ export const DEFAULT_TIMEOUT_SECONDS = 900
 export const DEFAULT_INTERVAL_SECONDS = 15
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+
+// Check the package mapping before the matrix. Never expose either token,
+// forward a credential through a redirect, or print registry response bodies.
+export async function checkTrustedPublisher({ name, env, fetchFn = fetch }) {
+  const { ACTIONS_ID_TOKEN_REQUEST_URL: url, ACTIONS_ID_TOKEN_REQUEST_TOKEN: token } = env
+  if (!url || !token) throw new Error('Grant id-token: write to the release preflight job')
+
+  async function requestToken(endpoint, method, bearer, field, service) {
+    const response = await fetchFn(endpoint, {
+      method,
+      redirect: 'error',
+      headers: { authorization: `Bearer ${bearer}` },
+      signal: AbortSignal.timeout(15000)
+    }).catch(() => null)
+    if (!response?.ok) {
+      const status = response ? `HTTP ${response.status}` : 'network failure'
+      if (method === 'POST' && [401, 403, 404].includes(response?.status)) {
+        throw new Error(`npm rejected the identity (${status}). Configure the trusted publisher for release.yml at https://www.npmjs.com/package/${name}/access`)
+      }
+      throw new Error(`${service} identity check inconclusive (${status})`)
+    }
+    const body = await response.json().catch(() => null)
+    if (typeof body?.[field] !== 'string' || !body[field].trim()) throw new Error(`Invalid ${service} token response`)
+    return body[field]
+  }
+
+  const identity = new URL(url)
+  identity.searchParams.set('audience', 'npm:registry.npmjs.org')
+  const jwt = await requestToken(identity.href, 'GET', token, 'value', 'GitHub')
+  const exchange = `${DEFAULT_REGISTRY}-/npm/v1/oidc/token/exchange/package/${encodeURIComponent(name)}`
+  await requestToken(exchange, 'POST', jwt, 'token', 'npm')
+}
 
 export function buildRegistryUrl(name, version, registry = DEFAULT_REGISTRY) {
   const base = registry.endsWith('/') ? registry : `${registry}/`
@@ -275,6 +308,12 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   const run = createRunner({ trace })
   const dryRun = options['dry-run'] === 'true'
 
+  if (command === 'preflight') {
+    await checkTrustedPublisher({ name, env })
+    console.log('npm verified the trusted publisher mapping. Direct publishing also requires npm publish under Allowed actions.')
+    return 0
+  }
+
   if (command === 'check-unpublished') {
     // Pull requests run this so a merge that would republish an existing
     // version fails before it reaches main instead of in the publish job.
@@ -340,7 +379,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     return 0
   }
 
-  console.error('Usage: node scripts/npm-release.mjs <status|wait|release|backfill> [options]')
+  console.error('Usage: node scripts/npm-release.mjs <preflight|check-unpublished|status|wait|release|backfill> [options]')
   return 1
 }
 

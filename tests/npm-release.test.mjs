@@ -3,6 +3,7 @@ import {
   backfillReleases,
   buildRegistryUrl,
   checkNpmVersion,
+  checkTrustedPublisher,
   ensureRelease,
   parseArgs,
   releaseTarget,
@@ -56,6 +57,23 @@ function fakeRunner({ tags = [], releases = [], onMain = [], failWith } = {}) {
 const quiet = () => {}
 
 describe('npm release helper', () => {
+  test('checks the trusted publisher without exposing or reusing the npm token', async () => {
+    const env = { ACTIONS_ID_TOKEN_REQUEST_URL: 'https://issuer.test/token?a=1', ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'request' }
+    const jwt = jsonResponse(200, { value: 'identity' })
+    const { fetchFn, requests } = fakeFetch([jwt, jsonResponse(201, { token: 'discard' })])
+    const probe = (fetchFn) => checkTrustedPublisher({ name: 'use-m', env, fetchFn })
+    expect(await probe(fetchFn)).toBeUndefined()
+    expect(requests.map(({ url, init }) => [url, init.method, init.headers.authorization, init.redirect])).toEqual([
+      ['https://issuer.test/token?a=1&audience=npm%3Aregistry.npmjs.org', 'GET', 'Bearer request', 'error'],
+      ['https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/use-m', 'POST', 'Bearer identity', 'error']
+    ])
+    await expect(checkTrustedPublisher({ name: 'use-m', env: {} })).rejects.toThrow('id-token: write')
+    await expect(probe(fakeFetch([jsonResponse(200, {})]).fetchFn)).rejects.toThrow('Invalid GitHub')
+    await expect(probe(fakeFetch([jwt, jsonResponse(404, {})]).fetchFn)).rejects.toThrow('release.yml')
+    await expect(probe(fakeFetch([jwt, jsonResponse(503, {})]).fetchFn)).rejects.toThrow('inconclusive')
+    await expect(probe(fakeFetch([jwt, jsonResponse(200, {})]).fetchFn)).rejects.toThrow('Invalid npm')
+  })
+
   test('builds per-version registry URLs, including scoped names', () => {
     expect(buildRegistryUrl('use-m', '8.16.4')).toBe('https://registry.npmjs.org/use-m/8.16.4')
     expect(buildRegistryUrl('@scope/pkg', '1.0.0', 'https://example.test')).toBe('https://example.test/@scope%2Fpkg/1.0.0')

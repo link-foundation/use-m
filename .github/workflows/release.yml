@@ -116,12 +116,11 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - name: Verify the runner can issue an OIDC token
-        run: |
-          if [[ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" || -z "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" ]]; then
-            echo "::error::Grant id-token write and configure the npm trusted publisher for release.yml."
-            exit 1
-          fi
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify npm accepts this workflow for the package
+        run: node scripts/npm-release.mjs preflight
 
   version-check:
     name: Check the package version is unpublished
