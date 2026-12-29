@@ -874,11 +874,7 @@ const resolvers = {
 
     const aliasBinLinks = createAliasBinLinks({ path, readdir, readFile, readlink, stat, unlink, debug });
 
-    // The alias's executables go first: once the directory is gone, the links
-    // npm made into it would dangle and fail every later install of any other
-    // alias of the package with EEXIST (issue #78).
     const removePackageAlias = async (packagePath, reason) => {
-      await aliasBinLinks.removeAliasBinLinks(packagePath);
       try {
         await rm(packagePath, {
           recursive: true,
@@ -889,6 +885,8 @@ const resolvers = {
       } catch (error) {
         throw new Error(`Failed to remove ${reason} npm alias '${packagePath}'.`, { cause: error });
       }
+      // Keep working executables if deleting the alias itself failed.
+      await aliasBinLinks.removeAliasBinLinks(packagePath);
     };
 
     // A cross-process advisory lock over one alias directory. npm takes no lock
@@ -995,13 +993,13 @@ const resolvers = {
     const installPackage = async ({ alias, packageName, version, packagePath, installContext, exclusive }) => {
       const failures = [];
       const installArgument = quoteNpmArgument(`${alias}@npm:${packageName}@${version}`);
-      const findBinConflict = (error) => aliasBinLinks.findAliasBinConflict({
-        errorText: getInstallErrorText(error),
+      const binContext = {
         alias,
         aliasPrefix: getAliasPrefix(packageName),
         packageName,
         globalModulesPath: installContext.globalModulesPath
-      });
+      };
+      const findBinConflict = (error) => aliasBinLinks.findAliasBinConflict(getInstallErrorText(error), binContext);
       for (let attempt = 1; attempt <= installMaxAttempts; attempt++) {
         try {
           debug(1, `installing ${packageName}@${version} (attempt ${attempt}/${installMaxAttempts})`);
@@ -1016,11 +1014,7 @@ const resolvers = {
           // failed install. Remove it and install normally, so this alias gets
           // its own executables (issue #78).
           if (conflict?.stale) {
-            const removed = await aliasBinLinks.removeStaleAliasBinLinks({
-              binPath: conflict.binPath,
-              globalModulesPath: installContext.globalModulesPath,
-              aliasPrefix: getAliasPrefix(packageName)
-            });
+            const removed = await aliasBinLinks.removeStaleAliasBinLinks(binContext);
             if (removed.length > 0) {
               try {
                 await execAsync(`npm install -g ${installArgument}`, { env: installContext.env });

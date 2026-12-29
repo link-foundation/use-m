@@ -95,7 +95,12 @@ const createAliasBinLinks = ({ path, readdir, readFile, readlink, stat, unlink, 
     return ownerAlias ? { binPath, target, ownerAlias } : null;
   };
 
-  const unlinkBin = async (binPath, reason) => {
+  const unlinkBin = async ({ binPath, target }, reason, shims) => {
+    // Other aliases use independent locks and can replace the executable
+    // while we check its owner. Recheck the link just before unlinking it.
+    if (await readBinTarget(binPath, shims) !== target) {
+      return false;
+    }
     try {
       await unlink(binPath);
       debug(1, `removed ${reason} executable link ${binPath}`);
@@ -114,7 +119,8 @@ const createAliasBinLinks = ({ path, readdir, readFile, readlink, stat, unlink, 
     let entries;
     try {
       entries = await readdir(binDirectory, { withFileTypes: true });
-    } catch {
+    } catch (error) {
+      debug(2, `could not list executable directory ${binDirectory}: ${error?.code ?? error}`);
       return [];
     }
     const removed = [];
@@ -123,7 +129,7 @@ const createAliasBinLinks = ({ path, readdir, readFile, readlink, stat, unlink, 
         continue;
       }
       const link = await getAliasBinLink(path.join(binDirectory, entry.name), globalModulesPath, shims);
-      if (link && await owned(link) && await unlinkBin(link.binPath, reason)) {
+      if (link && await owned(link) && await unlinkBin(link, reason, shims)) {
         removed.push(link.binPath);
       }
     }
@@ -137,51 +143,52 @@ const createAliasBinLinks = ({ path, readdir, readFile, readlink, stat, unlink, 
     return removeBinLinks(path.dirname(packagePath), 'orphaned', async link => link.ownerAlias === alias);
   };
 
-  const isStaleAliasBinLink = async (link, aliasPrefix) =>
-    Boolean(link?.ownerAlias.startsWith(aliasPrefix)) && !await targetExists(link.target);
-
-  // Removes every dangling executable of any alias of this package, including
-  // the one npm reported, which may lie outside the derived bin directory. A
-  // package can declare several executables, and each one would fail the next
-  // install on its own.
-  const removeStaleAliasBinLinks = async ({ binPath, globalModulesPath, aliasPrefix }) => {
-    const removed = await removeBinLinks(
-      globalModulesPath,
-      'stale',
-      link => isStaleAliasBinLink(link, aliasPrefix)
-    );
-    if (!removed.includes(binPath)
-      && await isStaleAliasBinLink(await getAliasBinLink(binPath, globalModulesPath), aliasPrefix)
-      && await unlinkBin(binPath, 'stale')) {
-      removed.push(binPath);
+  // Flattened scoped names and packages containing "-v-" can share an
+  // alias prefix. A manifest, when present, must confirm ownership even
+  // for a broken executable. Only a missing manifest permits path-only
+  // recovery, and only when the executable target is also missing.
+  const classifyAliasBin = async (link, { globalModulesPath, aliasPrefix, packageName, alias }) => {
+    if (!link || link.ownerAlias === alias || !link.ownerAlias.startsWith(aliasPrefix)
+      || link.ownerAlias === aliasPrefix) {
+      return null;
     }
-    return removed;
+    const stale = !await targetExists(link.target);
+    try {
+      const manifest = JSON.parse(
+        await readFile(path.join(globalModulesPath, link.ownerAlias, 'package.json'), 'utf8')
+      );
+      if (manifest.name !== packageName) {
+        return null;
+      }
+    } catch (error) {
+      if (!stale || error?.code !== 'ENOENT') {
+        return null;
+      }
+    }
+    return { ...link, stale };
   };
 
-  // Turns an npm EEXIST failure into the conflicting executable when another
-  // alias of the same package owns it: `stale` when its target is gone (an
-  // alias use-m removed), otherwise a live executable of that alias. Returns
-  // null for anything else, which use-m must leave alone.
-  const findAliasBinConflict = async ({ errorText, alias, aliasPrefix, packageName, globalModulesPath }) => {
+  // Multiple bins can each block the retry. Apply the same ownership
+  // checks to every candidate as to the one npm reported.
+  const removeStaleAliasBinLinks = (context) => removeBinLinks(
+    context.globalModulesPath,
+    'stale',
+    async link => (await classifyAliasBin(link, context))?.stale
+  );
+
+  const findAliasBinConflict = async (errorText, context) => {
     const pathMatch = errorText.match(/(?:^|\n)npm (?:error|ERR!) path ([^\r\n]+)/);
     if (!/\bEEXIST\b/.test(errorText) || !pathMatch) {
       return null;
     }
-    const link = await getAliasBinLink(pathMatch[1].trim(), globalModulesPath);
-    if (!link || link.ownerAlias === alias || !link.ownerAlias.startsWith(aliasPrefix)) {
+    // npm can report EEXIST for other files too. Never authorize cleanup
+    // or a forced retry based on a path outside the global bin directory.
+    const binPath = pathMatch[1].trim();
+    const { globalModulesPath } = context;
+    if (!path.isAbsolute(binPath) || path.relative(getBinDirectory(globalModulesPath), path.dirname(binPath))) {
       return null;
     }
-    if (!await targetExists(link.target)) {
-      return { ...link, stale: true };
-    }
-    try {
-      const ownerPackageJson = JSON.parse(
-        await readFile(path.join(globalModulesPath, link.ownerAlias, 'package.json'), 'utf8')
-      );
-      return ownerPackageJson.name === packageName ? { ...link, stale: false } : null;
-    } catch {
-      return null;
-    }
+    return classifyAliasBin(await getAliasBinLink(binPath, globalModulesPath), context);
   };
 
   return { findAliasBinConflict, removeAliasBinLinks, removeStaleAliasBinLinks };

@@ -113,7 +113,7 @@ if (args[0] === 'install' && args[1] === '-g' && installSpecifier) {
   // existing executable untouched.
   if (conflictingBinPath && !args.includes('--force')) {
     console.error('npm error code EEXIST');
-    console.error('npm error path ' + conflictingBinPath);
+    console.error((windowsLayout ? 'npm ERR! path ' : 'npm error path ') + conflictingBinPath);
     console.error('npm error EEXIST: file already exists');
     console.error('npm error File exists: ' + conflictingBinPath);
     process.exit(1);
@@ -504,6 +504,44 @@ describe(`${moduleName} npm global prefix handling`, () => {
       expect(await readBinEntry(layout, binPath)).toContain('fixture-pkg-v-1.0.0');
     });
 
+    test(`${moduleName} rejects a dangling ${layout} executable owned by a different package (issue #78)`, async () => {
+      if (typeof Deno !== 'undefined' || typeof Bun !== 'undefined') {
+        return;
+      }
+
+      // @fixture/pkg and fixture-pkg share the same flattened alias prefix.
+      const { fixture, env, globalRoot, binPath } = await createBinLayoutFixture(layout);
+      const foreignAlias = path.join(globalRoot, 'fixture-pkg-v-latest');
+      await mkdir(foreignAlias);
+      await writeFile(path.join(foreignAlias, 'package.json'), JSON.stringify({ name: '@fixture/pkg' }));
+      await writeBinEntry(layout, binPath, path.join(foreignAlias, 'missing.js'));
+      const original = await readBinEntry(layout, binPath);
+
+      await expect(resolvers.npm('fixture-pkg@1.0.0', resolve, {
+        env, installMaxAttempts: 1,
+      })).rejects.toThrow('EEXIST');
+      expect(await readBinEntry(layout, binPath)).toBe(original);
+      const installs = (await readNpmLog(fixture.logFile)).filter(call => call.args[0] === 'install');
+      expect(installs).toHaveLength(1);
+    });
+
+    test(`${moduleName} ignores an EEXIST path outside the ${layout} bin directory (issue #78)`, async () => {
+      if (typeof Deno !== 'undefined' || typeof Bun !== 'undefined') {
+        return;
+      }
+
+      const { env, globalRoot, binDirectory } = await createBinLayoutFixture(layout);
+      env.USE_M_FAKE_NPM_BIN_NAME = '../elsewhere';
+      const outside = path.join(binDirectory, '../elsewhere');
+      await writeBinEntry(layout, outside, path.join(globalRoot, 'fixture-pkg-v-latest', 'missing.js'));
+      const original = await readBinEntry(layout, outside);
+
+      await expect(resolvers.npm('fixture-pkg@1.0.0', resolve, {
+        env, installMaxAttempts: 1,
+      })).rejects.toThrow('EEXIST');
+      expect(await readBinEntry(layout, outside)).toBe(original);
+    });
+
     test(`${moduleName} replaces dangling ${layout} executables of removed aliases instead of failing with EEXIST (issue #78)`, async () => {
       if (typeof Deno !== 'undefined' || typeof Bun !== 'undefined') {
         return;
@@ -521,11 +559,18 @@ describe(`${moduleName} npm global prefix handling`, () => {
       await mkdir(healthyAliasPath, { recursive: true });
       await writeFile(path.join(healthyAliasPath, 'package.json'), JSON.stringify({ name: 'fixture-pkg', version: '0.5.0' }));
       await writeFile(path.join(healthyAliasPath, 'index.js'), 'export default 1;\n');
+      const foreignAlias = path.join(globalRoot, 'fixture-pkg-v-extra-v-latest');
+      await mkdir(foreignAlias);
+      await writeFile(path.join(foreignAlias, 'package.json'), JSON.stringify({ name: 'fixture-pkg-v-extra' }));
       const kept = {
+        similarName: path.join(binDirectory, 'similar-cli'),
+        plainInstall: path.join(binDirectory, 'plain-cli'),
         healthy: path.join(binDirectory, 'fixture-healthy'),
         otherPackage: path.join(binDirectory, 'other-cli'),
         outsideRoot: path.join(binDirectory, 'outside-cli'),
       };
+      await writeBinEntry(layout, kept.similarName, path.join(foreignAlias, 'missing.js'));
+      await writeBinEntry(layout, kept.plainInstall, path.join(globalRoot, 'fixture-pkg', 'index.js'));
       await writeBinEntry(layout, kept.healthy, path.join(healthyAliasPath, 'index.js'));
       await writeBinEntry(layout, kept.otherPackage, path.join(globalRoot, 'other-pkg-v-latest', 'index.js'));
       await writeBinEntry(layout, kept.outsideRoot, path.join(fixture.root, 'elsewhere', 'fixture-pkg-v-latest', 'index.js'));
