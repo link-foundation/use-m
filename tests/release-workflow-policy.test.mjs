@@ -77,6 +77,15 @@ describe('release workflow policy', () => {
     expect(workflowText.includes('uses: ./.github/workflows/test.yml')).toBe(false)
   })
 
+  test('checks the single-package policy before release and on direct npm publish', () => {
+    const publishJob = jobBlocks(readText(releaseWorkflowPath)).get('publish') || ''
+    const manifest = JSON.parse(readText(path.join(rootDir, 'package.json')))
+    expect(manifest.scripts['check:packages']).toBe('node scripts/check-publishable-packages.mjs')
+    expect(manifest.scripts.prepublishOnly).toBe(manifest.scripts['check:packages'])
+    expect(publishJob.indexOf('run: npm run check:packages')).toBeGreaterThan(0)
+    expect(publishJob.indexOf('run: npm run check:packages')).toBeLessThan(publishJob.indexOf('run: npm publish'))
+  })
+
   test('runs tests before publishing and preserves main-branch release runs', () => {
     const workflowText = readText(releaseWorkflowPath)
     const jobs = jobBlocks(workflowText)
@@ -126,6 +135,24 @@ describe('release workflow policy', () => {
     // Bun and Deno themselves are always taken from their latest release line.
     expect(workflowText.includes('bun-version: latest')).toBe(true)
     expect(workflowText.includes('deno-version: v2.x')).toBe(true)
+  })
+
+  test('documents the runtime versions used in CI', () => {
+    const testJob = jobBlocks(readText(releaseWorkflowPath)).get('test')
+    const nodeVersions = testJob.match(/^\s+node-version: \[([^\]]+)\]/m)[1]
+    const bunVersion = testJob.match(/^\s+bun-version: (\S+)/m)[1]
+    const denoVersion = testJob.match(/^\s+deno-version: v?(\S+)/m)[1]
+    const readme = readText(path.join(rootDir, 'README.md'))
+    const compatibility = readme.split('\n## Compatibility\n')[1].split('\n## ')[0]
+    const tableVersions = new Map(
+      Array.from(compatibility.matchAll(/^\| ([^|]+?) \| ([^|]+?) \|/gm),
+        ([, environment, versions]) => [environment, versions])
+    )
+
+    expect(readme).toContain('[Compatibility](#compatibility)')
+    expect(tableVersions.get('Node.js')).toBe(nodeVersions)
+    expect(tableVersions.get('Bun')).toBe(bunVersion === 'latest' ? 'Latest stable' : bunVersion)
+    expect(tableVersions.get('Deno')).toBe(denoVersion)
   })
 
   test('covers every supported operating system and the missing-fetch shebang path', () => {
