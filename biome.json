@@ -1,0 +1,28 @@
+{
+  "files": {
+    "includes": ["**/*.js", "**/*.mjs", "**/*.cjs", "!**/node_modules", "!dev/log", "!docs/case-studies", "!use.*", "!src/use.*"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 120
+  },
+  "javascript": {
+    "formatter": { "semicolons": "asNeeded", "quoteStyle": "single", "trailingCommas": "none" }
+  },
+  "linter": {
+    "rules": {
+      "preset": "none",
+      "correctness": {
+        "noConstAssign": "error",
+        "noInvalidConstructorSuper": "error",
+        "noUnreachable": "error",
+        "noUnsafeFinally": "error"
+      },
+      "suspicious": {
+        "noDuplicateObjectKeys": "error",
+        "noDuplicateParameters": "error",
+        "noFallthroughSwitchClause": "error"
+      }
+    }
+  }
+}

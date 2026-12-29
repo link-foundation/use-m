@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+npm run check:ci
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --no-banner
+fi

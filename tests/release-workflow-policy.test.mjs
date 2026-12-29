@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import { failures } from '../scripts/check-pipeline-status.mjs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, test } from '../src/test-adapter.mjs'
@@ -64,7 +65,13 @@ describe('release workflow policy', () => {
   })
 
   test('keeps CI and publishing in the trusted-publisher release workflow', () => {
-    expect(workflowFiles()).toEqual(['release.yml'])
+    expect(workflowFiles()).toEqual(['release.yml', 'rerun-unacquired.yml'])
+    const recovery = readText(path.join(workflowDir, 'rerun-unacquired.yml'))
+    expect(recovery).toContain('workflows: [CI/CD]')
+    expect(recovery).toContain('actions: write')
+    expect(recovery).toContain('run_attempt < 3')
+    expect(recovery).toContain('persist-credentials: false')
+    expect(recovery).not.toMatch(/npm publish|id-token: write|ref:|download-artifact|actions\/cache/)
     expect(fs.existsSync(releaseWorkflowPath)).toBe(true)
   })
 
@@ -91,10 +98,13 @@ describe('release workflow policy', () => {
     const jobs = jobBlocks(workflowText)
     const publishJob = jobs.get('publish') || ''
 
-    expect(workflowText.includes("cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}")).toBe(true)
+    expect(workflowText).toContain("cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}")
+    expect(workflowText).toContain('types: [synchronize, ready_for_review]')
+    expect(publishJob).toContain('cancel-in-progress: false')
+    expect(publishJob).toContain('queue: max')
     expect(jobs.has('test')).toBe(true)
     expect(jobs.has('publish')).toBe(true)
-    expect(publishJob.includes('needs: [test]')).toBe(true)
+    expect(publishJob.includes('needs: [workflow-lint, quality, release-preflight, test]')).toBe(true)
     expect(publishJob.includes("github.ref == 'refs/heads/main'")).toBe(true)
     expect(publishJob.includes("needs.test.result == 'success'")).toBe(true)
   })
@@ -161,7 +171,9 @@ describe('release workflow policy', () => {
     const testJob = jobs.get('test') || ''
     const packageJson = JSON.parse(readText(path.join(rootDir, 'package.json')))
 
-    expect(testJob.includes('os: [ubuntu-24.04, macos-latest, windows-latest]')).toBe(true)
+    expect(testJob.includes('os: [ubuntu-24.04, macos-26-intel, windows-2025]')).toBe(true)
+    expect(testJob).toContain("github.run_attempt == 2")
+    expect(testJob).toContain("github.triggering_actor == 'github-actions[bot]' && 'macos-26'")
     expect(testJob.includes('name: Verify missing fetch through the shebang')).toBe(true)
     expect(testJob.includes('shell: bash')).toBe(true)
     expect(testJob.includes('./experiments/test-polyfill-no-fetch.mjs')).toBe(true)
@@ -173,23 +185,27 @@ describe('release workflow policy', () => {
   test('keeps dependency install logs quiet while auditing shipped dependencies', () => {
     const workflowText = readText(releaseWorkflowPath)
 
-    expect(workflowText.match(/npm ci --no-audit --no-fund/g)).toHaveLength(2)
+    expect(workflowText.match(/npm ci --no-audit --no-fund/g)).toHaveLength(3)
     expect(workflowText.includes('npm audit --omit=dev')).toBe(true)
-    expect(workflowText.includes("matrix.runtime == 'node' && matrix.os == 'ubuntu-24.04'")).toBe(true)
+    expect(workflowText).toContain('--package-lock-only --audit-level=high')
+    expect(workflowText).toContain("git ls-files -z -- '*package-lock.json'")
+    expect(workflowText).toContain('schedule:')
+    expect(workflowText).toContain('npm run check:ci')
   })
 
   test('uses current action versions and explicit job timeouts', () => {
     const workflowText = readText(releaseWorkflowPath)
     const jobs = jobBlocks(workflowText)
 
-    expect(workflowText.includes('actions/checkout@v6')).toBe(true)
-    expect(workflowText.includes('actions/setup-node@v6')).toBe(true)
+    expect(workflowText.includes('actions/checkout@v7')).toBe(true)
+    expect(workflowText.includes('actions/setup-node@v7')).toBe(true)
     expect(/denoland\/setup-deno@[0-9a-f]{40} # v2\./.test(workflowText)).toBe(true)
     expect(/oven-sh\/setup-bun@[0-9a-f]{40} # v2\./.test(workflowText)).toBe(true)
     expect(/actions\/checkout@v4|actions\/setup-node@v4|actions\/upload-artifact@v4|denoland\/setup-deno@v1/.test(workflowText)).toBe(false)
 
     for (const [, jobText] of jobs) {
-      expect(/\n    timeout-minutes: \d+/.test(jobText)).toBe(true)
+      const minutes = Number(jobText.match(/\n    timeout-minutes: (\d+)/)?.[1])
+      expect(minutes > 0 && minutes <= 30).toBe(true)
     }
   })
 
@@ -198,7 +214,7 @@ describe('release workflow policy', () => {
 
     expect(
       workflowText.includes(
-        "- name: Run Deno tests\n        if: matrix.runtime == 'deno'\n        shell: bash\n        run: |"
+        "- name: Run Deno tests\n        timeout-minutes: 15\n        if: matrix.runtime == 'deno'\n        shell: bash\n        run: |"
       )
     ).toBe(true)
     expect(workflowText.includes('for attempt in 1 2 3; do')).toBe(true)
@@ -254,7 +270,7 @@ describe('release workflow policy', () => {
     // actions/checkout otherwise prints Git's "master" default-branch hint.
     expect(workflowText.includes("env:\n  GIT_CONFIG_COUNT: '1'\n  GIT_CONFIG_KEY_0: init.defaultBranch\n  GIT_CONFIG_VALUE_0: main\n")).toBe(true)
     // No job pushes with git, so no checkout leaves a token in .git/config.
-    const checkouts = workflowText.match(/uses: actions\/checkout@v6\n        with:\n(?:          .*\n)*?          persist-credentials: false\n/g) || []
+    const checkouts = workflowText.match(/uses: actions\/checkout@v7\n        with:\n(?:          .*\n)*?          persist-credentials: false\n/g) || []
     expect(checkouts).toHaveLength(workflowText.match(/uses: actions\/checkout@/g).length)
   })
 
@@ -281,7 +297,21 @@ describe('release workflow policy', () => {
 
     expect(statusJob.includes("if: '!cancelled()'")).toBe(true)
     expect(statusJob.includes(`needs: [${otherJobs.join(', ')}]`)).toBe(true)
-    // Anything but success or skipped fails, including GitHub's "abandoned".
-    expect(statusJob.includes('select(.value.result != "success" and .value.result != "skipped")')).toBe(true)
+    expect(statusJob).toContain('node scripts/check-pipeline-status.mjs')
+    const main = Object.fromEntries(otherJobs.map(name => [name, { result: 'success' }]))
+    main['version-check'].result = 'skipped'
+    expect(failures(main, { event: 'push' })).toEqual([])
+    for (const result of ['failure', 'abandoned', 'timed_out', 'cancelled', 'skipped', 'unknown']) {
+      expect(failures({ ...main, test: { result } }, { event: 'push' })).toEqual([`test (${result})`])
+    }
+    main.publish.result = 'skipped'
+    expect(failures(main, { event: 'push' })).toEqual(['publish (skipped)'])
+    main['release-preflight'].result = 'skipped'
+    main['version-check'].result = 'success'
+    main.test.result = 'skipped'
+    expect(failures(main, { event: 'pull_request', draft: true })).toEqual([])
+    expect(failures(main, { event: 'pull_request' })).toEqual(['test (skipped)'])
+    expect(failures(main, { event: 'workflow_dispatch' })).toEqual(['test (skipped)'])
+    expect(failures(main, { event: 'schedule' })).toEqual([])
   })
 })
