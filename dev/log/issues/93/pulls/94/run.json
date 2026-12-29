@@ -1,0 +1,1 @@
+{"conclusion":"failure","created_at":"2026-12-29T13:34:44Z","event":"push","head_branch":"main","head_sha":"dbd66e795fb3894164313069fdfe7194676f837e","id":52531879640,"name":"CI/CD","path":".github/workflows/release.yml","run_attempt":1,"status":"completed","updated_at":"2026-12-29T14:10:49Z","workflow_id":128405510}

@@ -1,12 +1,13 @@
+import { browserDependency } from './browser-dependencies.mjs';
 import { describe, test, expect, beforeAll, afterAll } from '../src/test-adapter.mjs';
 
 const isDeno = typeof Deno !== 'undefined';
 
 let express, puppeteer, makeBrowserCommander;
 if (!isDeno) {
-  express = await import('express').then(m => m.default);
-  puppeteer = await import('puppeteer').then(m => m.default);
-  makeBrowserCommander = await import('browser-commander').then(m => m.makeBrowserCommander);
+  express = await browserDependency('express').then(m => m.default);
+  puppeteer = await browserDependency('puppeteer').then(m => m.default);
+  makeBrowserCommander = await browserDependency('browser-commander').then(m => m.makeBrowserCommander);
 }
 
 import { access, mkdtemp, rm } from 'node:fs/promises';

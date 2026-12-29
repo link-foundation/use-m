@@ -1,0 +1,62 @@
+
+X main CI/CD · 52531879640
+Triggered via push about 2 hours ago
+
+JOBS
+✓ Lint workflows in 9s (ID 162527159632)
+✓ Test on Node.js 22.x (macos-latest) in 2m16s (ID 162527160041)
+X Test on bun (macos-latest) in 34m55s (ID 162527160304)
+✓ Test on deno (macos-latest) in 1m4s (ID 162527160397)
+✓ Test on bun (ubuntu-24.04) in 49s (ID 162527160458)
+✓ Test on deno (ubuntu-24.04) in 43s (ID 162527160511)
+✓ Test on Node.js 22.x (ubuntu-24.04) in 1m28s (ID 162527160532)
+✓ Test on Node.js 20.x (windows-latest) in 3m44s (ID 162527160555)
+✓ Test on Node.js 24.x (macos-latest) in 2m38s (ID 162527160558)
+✓ Test on Node.js 20.x (ubuntu-24.04) in 1m25s (ID 162527160599)
+✓ Test on Node.js 24.x (ubuntu-24.04) in 1m33s (ID 162527160713)
+✓ Test on Node.js 24.x (windows-latest) in 4m2s (ID 162527160736)
+✓ Test on Node.js 22.x (windows-latest) in 3m48s (ID 162527160783)
+✓ Test on bun (windows-latest) in 2m8s (ID 162527160787)
+✓ Test on Node.js 20.x (macos-latest) in 2m33s (ID 162527160804)
+✓ Test on deno (windows-latest) in 2m1s (ID 162527161149)
+- Check the package version is unpublished (ID 162527162266)
+X Pipeline status in 3s (ID 162548222167)
+  ✓ Set up job
+  X Fail when a required job did not succeed
+  ✓ Complete job
+- Publish to npm (ID 162548224269)
+
+ANNOTATIONS
+- Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+Test on Node.js 22.x (macos-latest): .github#1
+
+X The job was not acquired by Runner of type hosted even after multiple attempts
+Test on bun (macos-latest): .github#1
+
+- Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+Test on bun (macos-latest): .github#1
+
+- Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+Test on bun (macos-latest): .github#1
+
+- Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+Test on deno (macos-latest): .github#1
+
+- Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+Test on Node.js 24.x (macos-latest): .github#1
+
+- Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+Test on Node.js 20.x (macos-latest): .github#1
+
+- Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+Test on Node.js 20.x (macos-latest): .github#1
+
+X Process completed with exit code 1.
+Pipeline status: .github#37
+
+X Jobs that did not succeed: test (abandoned)
+Pipeline status: .github#36
+
+
+To see what failed, try: gh run view 52531879640 --log-failed
+View this run on GitHub: https://github.com/link-foundation/use-m/actions/runs/52531879640

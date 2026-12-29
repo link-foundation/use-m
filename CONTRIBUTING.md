@@ -35,7 +35,7 @@ This project follows a simple code of conduct: be respectful, collaborative, and
 
 ### Prerequisites
 
-- Node.js 20.x or later
+- Node.js 24.x for development and dependency installation. CI also tests the library on Node.js 20.x and 22.x. Puppeteer 25 requires at least Node.js 22.12 to install.
 - npm (comes with Node.js)
 - Optionally: Bun and/or Deno for cross-runtime testing
 
@@ -156,6 +156,16 @@ npm test -- --watch
 npm test -- --coverage
 ```
 
+### Continuous integration
+
+Run `npm run check:ci` for syntax, file limits, documentation, Biome, bundle consistency and pipeline regression tests. To run these before committing, use `git config core.hooksPath .githooks`. The hook also scans staged changes when Gitleaks is installed. CI scans the checkout and archives before installing dependencies.
+
+Open a draft PR and push commits for the fast checks. Mark it ready to run all 15 combinations of runtimes and operating systems. Subsequent pushes to a ready PR repeat the matrix. Opening a PR alone does not trigger checks. A manual run tests the selected ref without publishing. The weekly run checks workflow and repository health, including npm lockfiles.
+
+Node and Bun jobs install only Puppeteer's pinned Chrome build after `npm ci`. The setup step checks the executable and shares its path with all three browser suites. Failed downloads get up to two retries in fresh directories. Set `CI_CHROME_VERBOSE=1` on that step to log the CLI, platform and cache directory. Locally, if Puppeteer reports a missing Chrome after installation, run `npx puppeteer browsers install chrome` and check the reported path.
+
+If GitHub cannot acquire a hosted runner, inspect the job annotations and **Recover unacquired CI jobs** on the default branch. The workflow requests failed jobs and dependents at most twice. An assigned runner, actual test failure, ambiguous evidence or a newer run stops automatic recovery. When capacity returns, manually rerun failed jobs on the current revision if needed. For diagnosis set `CI_RECOVERY_VERBOSE=1` on the recovery step or `NPM_RELEASE_VERBOSE=1` for registry tracing. Both are off by default.
+
 ### Writing Tests
 
 - Use the cross-runtime test adapter: `import { describe, test, expect } from '../src/test-adapter.mjs'`
@@ -232,7 +242,7 @@ The release workflow checks that the root package version is unpublished and pub
    npm test
    ```
 
-2. **Check for linting errors** (if applicable)
+2. **Run the repository checks** with `npm run check:ci`
 
 3. **Update documentation**: README, examples, inline comments
 

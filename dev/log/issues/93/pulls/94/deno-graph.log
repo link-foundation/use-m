@@ -1,0 +1,51 @@
+$ deno test --no-run --cached-only (before explicit mappings)
+error: Failed loading https://registry.npmjs.org/@babel%2fpreset-env for package "@babel/preset-env"
+    0: npm package not found in cache: "@babel/preset-env", --cached-only is specified.
+$ deno test --no-run --cached-only (with mappings but original browser imports)
+error: Failed loading https://registry.npmjs.org/@babel%2fpreset-env for package "@babel/preset-env"
+    0: npm package not found in cache: "@babel/preset-env", --cached-only is specified.
+$ deno test --no-run --cached-only (with both changes)
+Check tests/builtin-backward-compatibility.test.mjs
+Check tests/builtin-browser.test.mjs
+Check tests/builtin-errors.test.mjs
+Check tests/builtin-nodejs.test.mjs
+Check tests/builtin-universal.test.mjs
+Check tests/cache.test.mjs
+Check tests/callable-namespace.test.mjs
+Check tests/command-stream.test.mjs
+Check tests/commonjs-default.test.mjs
+Check tests/default-alias.test.mjs
+Check tests/deno-support.test.mjs
+Check tests/dynamic-builtins.test.mjs
+Check tests/esm-sh-polyfill-browser.test.mjs
+Check tests/exports-field.test.mjs
+Check tests/fallback.test.mjs
+Check tests/fetch-polyfill.test.mjs
+Check tests/filename.test.mjs
+Check tests/fs-promises.test.mjs
+Check tests/get-script-url.test.mjs
+Check tests/import.test.mjs
+Check tests/load.test.mjs
+Check tests/loader.test.mjs
+Check tests/lodash.test.mjs
+Check tests/module-shape-contract.test.mjs
+Check tests/module-specifier.test.mjs
+Check tests/network-imports.test.mjs
+Check tests/npm-engines.test.mjs
+Check tests/npm-global-prefix.test.mjs
+Check tests/npm-registry-resilience.test.mjs
+Check tests/npm-release.test.mjs
+Check tests/package-publication.test.mjs
+Check tests/pre-change-contract.test.mjs
+Check tests/relative-paths-browser.test.mjs
+Check tests/relative-paths.integration.test.mjs
+Check tests/relative-paths.test.mjs
+Check tests/release-workflow-policy.test.mjs
+Check tests/resolvers.test.mjs
+Check tests/root-entries.test.mjs
+Check tests/runner-recovery.test.mjs
+Check tests/script-sync.test.mjs
+Check tests/source-build.test.mjs
+Check tests/test-runner-config.test.mjs
+Check tests/typescript.test.mjs
+Check tests/use.test.mjs

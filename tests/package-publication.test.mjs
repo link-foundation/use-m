@@ -2,22 +2,13 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { execFileSync } from 'node:child_process'
+import npm from './fixture-npm.cjs'
 import { createRequire } from 'node:module'
 import { describe, test, expect } from '../src/test-adapter.mjs'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 const fixtures = ['library-limited-exports', 'library-with-exports', 'library-without-exports']
-
-function npm(args, cwd) {
-  // npm.cmd needs a shell on Windows; use npm's JS entry point on every OS.
-  const npmCli = process.env.npm_execpath
-  const command = npmCli && npmCli.endsWith('.js') ? process.execPath : 'npm'
-  return execFileSync(command, command === process.execPath ? [npmCli, ...args] : args, {
-    cwd, encoding: 'utf8', timeout: 20000, shell: process.platform === 'win32' && command === 'npm'
-  })
-}
 
 describe('package publication policy', () => {
   test('keeps only the root use-m manifest publishable', async () => {
@@ -40,7 +31,7 @@ describe('package publication policy', () => {
   })
 
   test('installs private fixture tarballs and preserves their exports', async () => {
-    const directory = mkdtempSync(path.join(tmpdir(), 'use-m-private-fixtures-'))
+    const directory = mkdtempSync(path.join(tmpdir(), 'use-m private & fixtures-'))
     try {
       writeFileSync(path.join(directory, 'package.json'), JSON.stringify({ private: true }))
       const tarballs = fixtures.map(name => {

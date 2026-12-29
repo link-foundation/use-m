@@ -1,0 +1,123 @@
+Path	Lines	Scope in use-m
+.changeset/config.json	12	Version and lock committed in PR per CONTRIBUTING, no automated branch writes
+.github/actions/artifact-transport/README.md	49	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+.github/actions/artifact-transport/action.yml	49	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+.github/actions/artifact-transport/extract.mjs	123	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+.github/actions/artifact-transport/index.mjs	72	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+.github/actions/artifact-transport/package-lock.json	3080	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+.github/actions/artifact-transport/package.json	22	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+.github/actions/artifact-transport/run/action.yml	23	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+.github/actions/artifact-transport/search.mjs	53	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+.github/actions/publish-dockerhub/action.yml	66	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+.github/actions/root-cache/action.yml	25	npm ci, setup actions, check-repository.mjs and runtime configuration
+.github/actions/setup-buildx-resilient/action.yml	109	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+.github/actions/setup-bun/action.yml	33	npm ci, setup actions, check-repository.mjs and runtime configuration
+.github/codeql/accepted-findings.json	1	No CodeQL results or stored analysis to reconcile
+.github/codeql/codeql-config.yml	3	No CodeQL results or stored analysis to reconcile
+.github/dependabot.yml	15	PR, push and weekly npm audit with locked versions, no dependency update bot configured
+.github/workflows/example-app.yml	547	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+.github/workflows/javascript-first-example.yml	151	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+.github/workflows/javascript-first-gate.yml	91	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+.github/workflows/links.yml	241	Local paths and required headings in check-repository.mjs, archived external URLs are evidence
+.github/workflows/npm-lock-audit.yml	56	PR, push and weekly npm audit with locked versions, no dependency update bot configured
+.github/workflows/release.yml	1144	CI/CD in release.yml, one trusted publisher
+.github/workflows/rerun-unacquired.yml	59	Recovery workflow and scripts/rerun-unacquired.mjs
+.github/workflows/security.yml	255	PR, push and weekly npm audit with locked versions, no dependency update bot configured
+.github/workflows/workflows.yml	304	workflow-lint and release-workflow-policy.test.mjs
+.github/zizmor.yml	33	workflow-lint and release-workflow-policy.test.mjs
+.husky/pre-commit	2	Optional .githooks/pre-commit
+.jscpd.json	23	Biome and check-repository.mjs
+.lycheeignore	26	Local paths and required headings in check-repository.mjs, archived external URLs are evidence
+.prettierignore	11	Biome and check-repository.mjs
+.prettierrc	10	Biome and check-repository.mjs
+.secretlintrc.json	7	Gitleaks in quality and pre-commit
+bunfig.toml	3	npm ci, setup actions, check-repository.mjs and runtime configuration
+deno.json	10	npm ci, setup actions, check-repository.mjs and runtime configuration
+deno.lock	1220	npm ci, setup actions, check-repository.mjs and runtime configuration
+eslint-rules/no-changelog-comments.js	142	Biome and check-repository.mjs
+eslint.config.js	141	Biome and check-repository.mjs
+package-lock.json	2935	npm-release.mjs, check-publishable-packages.mjs and release.yml
+package.json	109	npm-release.mjs, check-publishable-packages.mjs and release.yml
+scripts/artifact-files.mjs	77	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+scripts/artifact-transport.mjs	118	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+scripts/bootstrap-dependencies.mjs	90	npm ci, setup actions, check-repository.mjs and runtime configuration
+scripts/changeset-version.mjs	68	Version and lock committed in PR per CONTRIBUTING, no automated branch writes
+scripts/check-artifact-archive.mjs	249	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+scripts/check-changesets.mjs	128	Version and lock committed in PR per CONTRIBUTING, no automated branch writes
+scripts/check-ci-workflows.mjs	150	workflow-lint and release-workflow-policy.test.mjs
+scripts/check-codeql-results.mjs	289	No CodeQL results or stored analysis to reconcile
+scripts/check-dependency-graph.sh	90	PR, push and weekly npm audit with locked versions, no dependency update bot configured
+scripts/check-deprecated-packages.mjs	146	PR, push and weekly npm audit with locked versions, no dependency update bot configured
+scripts/check-desktop-compat.mjs	137	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+scripts/check-docker-build.mjs	112	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+scripts/check-docker-publish.mjs	143	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+scripts/check-file-line-limits.sh	127	npm ci, setup actions, check-repository.mjs and runtime configuration
+scripts/check-javascript-syntax.mjs	123	npm ci, setup actions, check-repository.mjs and runtime configuration
+scripts/check-mjs-syntax.sh	17	npm ci, setup actions, check-repository.mjs and runtime configuration
+scripts/check-npm-tarball-size.mjs	100	check-tarball.mjs, deterministic bundles and runtime suites
+scripts/check-package-manager.mjs	137	npm ci, setup actions, check-repository.mjs and runtime configuration
+scripts/check-pages.sh	77	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+scripts/check-pipeline-status.sh	223	check-pipeline-status.mjs and workflow policy tests
+scripts/check-preview-tools.sh	33	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+scripts/check-release-needed.mjs	125	npm-release.mjs, check-publishable-packages.mjs and release.yml
+scripts/check-required-docs.sh	115	Local paths and required headings in check-repository.mjs, archived external URLs are evidence
+scripts/check-secrets.mjs	250	Gitleaks in quality and pre-commit
+scripts/check-staged-formatting.mjs	31	Biome and check-repository.mjs
+scripts/check-status-gate-covers-all-jobs.mjs	189	check-pipeline-status.mjs and workflow policy tests
+scripts/check-stored-analysis.mjs	50	No CodeQL results or stored analysis to reconcile
+scripts/check-tool-freshness.mjs	81	PR, push and weekly npm audit with locked versions, no dependency update bot configured
+scripts/check-version.mjs	40	npm-release.mjs, check-publishable-packages.mjs and release.yml
+scripts/check-web-archive.mjs	493	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+scripts/create-github-release.mjs	333	npm-release.mjs, check-publishable-packages.mjs and release.yml
+scripts/create-manual-changeset.mjs	103	Version and lock committed in PR per CONTRIBUTING, no automated branch writes
+scripts/debug-print.mjs	113	Native fetch, execFile, opt-in tracing, job limits and concurrency in workflows
+scripts/deploy-pages.mjs	346	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+scripts/detect-code-changes.mjs	366	Verify merge ref against main and check the single package in full
+scripts/format-github-release.mjs	110	npm-release.mjs, check-publishable-packages.mjs and release.yml
+scripts/format-release-notes-helpers.mjs	120	npm-release.mjs, check-publishable-packages.mjs and release.yml
+scripts/format-release-notes.mjs	183	npm-release.mjs, check-publishable-packages.mjs and release.yml
+scripts/github-actions-log.mjs	38	Native fetch, execFile, opt-in tracing, job limits and concurrency in workflows
+scripts/github-api-evidence.mjs	35	Native fetch, execFile, opt-in tracing, job limits and concurrency in workflows
+scripts/github-api.mjs	147	Native fetch, execFile, opt-in tracing, job limits and concurrency in workflows
+scripts/github-release-state.mjs	52	npm-release.mjs, check-publishable-packages.mjs and release.yml
+scripts/install-git-hooks.mjs	51	Optional .githooks/pre-commit
+scripts/install-lychee.sh	67	Local paths and required headings in check-repository.mjs, archived external URLs are evidence
+scripts/instant-version-bump.mjs	173	Version and lock committed in PR per CONTRIBUTING, no automated branch writes
+scripts/js-paths.mjs	173	npm ci, setup actions, check-repository.mjs and runtime configuration
+scripts/land-via-pull-request.mjs	515	Version and lock committed in PR per CONTRIBUTING, no automated branch writes
+scripts/lint-changed-files.mjs	41	Biome and check-repository.mjs
+scripts/lint.mjs	125	Biome and check-repository.mjs
+scripts/lychee-report.mjs	53	Local paths and required headings in check-repository.mjs, archived external URLs are evidence
+scripts/markdown-lines.mjs	39	Local paths and required headings in check-repository.mjs, archived external URLs are evidence
+scripts/merge-changesets.mjs	279	Version and lock committed in PR per CONTRIBUTING, no automated branch writes
+scripts/npm-audit-report.mjs	326	PR, push and weekly npm audit with locked versions, no dependency update bot configured
+scripts/npm-registry.mjs	116	npm-release.mjs, check-publishable-packages.mjs and release.yml
+scripts/package-info.mjs	99	npm-release.mjs, check-publishable-packages.mjs and release.yml
+scripts/pr-comparison.mjs	85	Verify merge ref against main and check the single package in full
+scripts/preflight-credentials.sh	449	Push-only OIDC preflight, setup-node with registry and npm CLI version check
+scripts/publish-failure-classifier.mjs	98	npm-release.mjs, check-publishable-packages.mjs and release.yml
+scripts/publish-retry.mjs	232	npm-release.mjs, check-publishable-packages.mjs and release.yml
+scripts/publish-to-npm.mjs	326	npm-release.mjs, check-publishable-packages.mjs and release.yml
+scripts/push-failure-classifier.mjs	108	Version and lock committed in PR per CONTRIBUTING, no automated branch writes
+scripts/push-main-with-rebase-retry.mjs	236	Version and lock committed in PR per CONTRIBUTING, no automated branch writes
+scripts/read-job-cancel-in-progress.sh	106	Native fetch, execFile, opt-in tracing, job limits and concurrency in workflows
+scripts/recheck-broken-links.mjs	413	Local paths and required headings in check-repository.mjs, archived external URLs are evidence
+scripts/release-metadata.mjs	131	npm-release.mjs, check-publishable-packages.mjs and release.yml
+scripts/release-naming.mjs	74	npm-release.mjs, check-publishable-packages.mjs and release.yml
+scripts/release-publication.mjs	66	npm-release.mjs, check-publishable-packages.mjs and release.yml
+scripts/rerun-unacquired.mjs	307	Recovery workflow and scripts/rerun-unacquired.mjs
+scripts/retry-install.sh	15	npm ci, setup actions, check-repository.mjs and runtime configuration
+scripts/run-command.mjs	86	Native fetch, execFile, opt-in tracing, job limits and concurrency in workflows
+scripts/run-with-budget-warning.sh	328	Native fetch, execFile, opt-in tracing, job limits and concurrency in workflows
+scripts/sanitize-npm-userconfig.mjs	76	Push-only OIDC preflight, setup-node with registry and npm CLI version check
+scripts/security-scope.mjs	87	PR, push and weekly npm audit with locked versions, no dependency update bot configured
+scripts/setup-npm.mjs	273	Push-only OIDC preflight, setup-node with registry and npm CLI version check
+scripts/setup-preview-gh.sh	29	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+scripts/simulate-fresh-merge.sh	90	Verify merge ref against main and check the single package in full
+scripts/smoke-test-package.mjs	543	check-tarball.mjs, deterministic bundles and runtime suites
+scripts/update-preview-images.mjs	334	No artifact transport, deployment, Docker, desktop or mixed-language example pipeline
+scripts/use-module.mjs	120	Release scripts use only Node built-ins, dependencies come from npm ci
+scripts/validate-changeset.mjs	218	Version and lock committed in PR per CONTRIBUTING, no automated branch writes
+scripts/version-and-commit.mjs	297	Version and lock committed in PR per CONTRIBUTING, no automated branch writes
+scripts/version-lock.mjs	72	Version and lock committed in PR per CONTRIBUTING, no automated branch writes
+scripts/wait-for-npm.mjs	370	npm-release.mjs, check-publishable-packages.mjs and release.yml

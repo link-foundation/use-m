@@ -1,3 +1,4 @@
+import { browserDependency } from './browser-dependencies.mjs';
 import { describe, test, expect } from '../src/test-adapter.mjs';
 
 // Skip browser tests in Deno environment
@@ -5,8 +6,8 @@ const isDeno = typeof Deno !== 'undefined';
 
 let puppeteer, express;
 if (!isDeno) {
-  puppeteer = await import('puppeteer').then(m => m.default);
-  express = await import('express').then(m => m.default);
+  puppeteer = await browserDependency('puppeteer').then(m => m.default);
+  express = await browserDependency('express').then(m => m.default);
 }
 
 import { fileURLToPath } from 'node:url';
