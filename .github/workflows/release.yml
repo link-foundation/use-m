@@ -85,7 +85,8 @@ jobs:
 
       - name: Audit all committed npm locks including build tools
         run: |
-          git ls-files -z -- '*package-lock.json' | while IFS= read -r -d '' lock; do
+          set -o pipefail
+          git ls-files -z -- 'package-lock.json' '*/package-lock.json' | while IFS= read -r -d '' lock; do
             echo "Auditing $lock"
             npm audit --prefix "$(dirname "$lock")" --package-lock-only --audit-level=high
           done
@@ -230,22 +231,28 @@ jobs:
         if: matrix.runtime == 'bun'
         run: bun test --timeout 30000
 
-      - name: Run Deno tests
-        timeout-minutes: 15
+      # Retry network imports only. A failed assertion must remain red.
+      - name: Prepare Deno test dependencies
+        timeout-minutes: 5
         if: matrix.runtime == 'deno'
         shell: bash
         run: |
           for attempt in 1 2 3; do
-            deno test --allow-net --allow-env --allow-run --allow-read --allow-write --allow-sys && exit 0
+            deno test --no-run && exit 0
             status=$?
 
             if [ "$attempt" = "3" ]; then
               exit "$status"
             fi
 
-            echo "Deno tests failed on attempt ${attempt}/3; retrying after a short delay."
+            echo "Deno dependency preparation failed on attempt ${attempt}/3; retrying after a short delay."
             sleep $((attempt * 15))
           done
+
+      - name: Run Deno tests
+        timeout-minutes: 15
+        if: matrix.runtime == 'deno'
+        run: deno test --allow-net --allow-env --allow-run --allow-read --allow-write --allow-sys
 
   publish:
     name: Publish to npm
@@ -254,7 +261,10 @@ jobs:
       group: publish-${{ github.repository }}
       cancel-in-progress: false
       queue: max
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.test.result == 'success'
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && github.event_name == 'push' &&
+      needs.workflow-lint.result == 'success' && needs.quality.result == 'success' &&
+      needs.release-preflight.result == 'success' && needs.test.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -323,7 +333,18 @@ jobs:
 
       - name: Publish to npm
         if: steps.npm-version.outputs.exists == 'false'
-        run: npm publish --access public --provenance
+        # A previous upload can still be staged when a job is rerun. Only
+        # this precise conflict advances to verification. Never retry a write.
+        run: |
+          log="$RUNNER_TEMP/npm-publish.log"
+          if npm publish --access public --provenance > "$log" 2>&1; then
+            cat "$log"
+          elif grep -qi 'E409' "$log" && grep -Eqi 'cannot publish over (the )?previously staged version' "$log"; then
+            echo "This version is staged. Waiting for registry verification."
+          else
+            cat "$log"
+            exit 1
+          fi
 
       # npm accepts the upload immediately but serves the version minutes
       # later (8.16.1: 2.6 min, 8.16.2: 5.2 min). Waiting up to 15 minutes

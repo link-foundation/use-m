@@ -5,6 +5,7 @@ import {
   checkNpmVersion,
   ensureRelease,
   parseArgs,
+  releaseTarget,
   waitForNpmVersion
 } from '../scripts/npm-release.mjs'
 
@@ -121,6 +122,19 @@ describe('npm release helper', () => {
     })
 
     expect(result).toEqual({ status: 'not-published', httpStatus: 404, attempts: 5, elapsedSeconds: 60 })
+  })
+
+  test('requires verified npm metadata before choosing a tag target', () => {
+    expect(releaseTarget({ status: 'published', gitHead: HEAD_A }, HEAD_B)).toBe(HEAD_A)
+    expect(releaseTarget({ status: 'published' }, HEAD_B)).toBe(HEAD_B)
+    expect(() => releaseTarget({ status: 'unknown', error: 'HTTP 503' }, HEAD_B)).toThrow('HTTP 503')
+    expect(() => releaseTarget({ status: 'not-published' }, HEAD_B)).toThrow('not-published')
+    expect(() => releaseTarget({ status: 'published', gitHead: 'bad' }, HEAD_B)).toThrow('invalid')
+  })
+
+  test('an empty registry document cannot prove all releases exist', async () => {
+    const { fetchFn } = fakeFetch([jsonResponse(200, {})])
+    await expect(backfillReleases({ name: 'use-m', fetchFn })).rejects.toThrow('no versions')
   })
 
   test('creates the tag and release together on the server', async () => {

@@ -52,6 +52,7 @@ async function fetchRegistryJson(url, { fetchFn, now, trace }) {
   trace(`GET ${requestUrl}`)
   try {
     const response = await fetchFn(requestUrl, {
+      signal: AbortSignal.timeout(15000),
       headers: { accept: 'application/json', 'cache-control': 'no-cache', 'user-agent': 'use-m release workflow' }
     })
     trace(`HTTP ${response.status} for ${requestUrl}`)
@@ -145,6 +146,17 @@ export function releaseExists({ run, repo, tag }) {
   return ghExists(run, ['release', 'view', tag, '--repo', repo, '--json', 'tagName'], `release ${tag}`)
 }
 
+// Never create a tag from an unverified response, including a stale 404
+// after a previous successful poll. Only an absent gitHead allows fallback.
+export function releaseTarget(npm, fallback) {
+  if (npm.status !== 'published') {
+    throw new Error(`Cannot verify npm publication before tagging: ${npm.error ?? npm.status}`)
+  }
+  const target = npm.gitHead ?? fallback
+  if (!/^[0-9a-f]{40}$/.test(target ?? '')) throw new Error('Missing or invalid npm release commit')
+  return target
+}
+
 export function releaseNotes(name, version) {
   return `npm: https://www.npmjs.com/package/${name}/v/${version}`
 }
@@ -183,6 +195,9 @@ export async function backfillReleases({ run, repo, name, registry, fetchFn = fe
   if (packument.status !== 'ok') {
     throw new Error(`could not read ${name} from the registry: ${packument.error ?? packument.status}`)
   }
+  if (!packument.body?.versions || !Object.keys(packument.body.versions).length) {
+    throw new Error(`Registry returned no versions for ${name}`)
+  }
   const repaired = []
   const skipped = []
   for (const [version, manifest] of Object.entries(packument.body.versions ?? {})) {
@@ -203,7 +218,8 @@ export async function backfillReleases({ run, repo, name, registry, fetchFn = fe
     await ensureRelease({ run, repo, name, version, target: gitHead, latest: false, dryRun, log })
     repaired.push(version)
   }
-  log(repaired.length ? `${dryRun ? 'Would repair' : 'Repaired'} releases: ${repaired.join(', ')}` : 'Every CI-published version has a tag and a GitHub release.')
+  if (skipped.length) log(`Skipped releases outside this branch: ${skipped.join(', ')}`)
+  if (repaired.length || !skipped.length) log(repaired.length ? `${dryRun ? 'Would repair' : 'Repaired'} releases: ${repaired.join(', ')}` : 'Every CI-published version has a tag and a GitHub release.')
   return { repaired, skipped }
 }
 
@@ -314,7 +330,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     // Tag the commit npm recorded, not the commit that happens to be building:
     // a repair run can happen on a later commit with the same version.
     const npm = await checkNpmVersion({ name, version, registry, trace })
-    const target = /^[0-9a-f]{40}$/.test(npm.gitHead ?? '') ? npm.gitHead : options.target
+    const target = releaseTarget(npm, options.target)
     await ensureRelease({ run, repo, name, version, target, latest: options.latest !== 'false', dryRun })
     return 0
   }

@@ -90,7 +90,7 @@ describe('release workflow policy', () => {
     expect(manifest.scripts['check:packages']).toBe('node scripts/check-publishable-packages.mjs')
     expect(manifest.scripts.prepublishOnly).toBe(manifest.scripts['check:packages'])
     expect(publishJob.indexOf('run: npm run check:packages')).toBeGreaterThan(0)
-    expect(publishJob.indexOf('run: npm run check:packages')).toBeLessThan(publishJob.indexOf('run: npm publish'))
+    expect(publishJob.indexOf('run: npm run check:packages')).toBeLessThan(publishJob.indexOf('npm publish --access public'))
   })
 
   test('runs tests before publishing and preserves main-branch release runs', () => {
@@ -188,7 +188,7 @@ describe('release workflow policy', () => {
     expect(workflowText.match(/npm ci --no-audit --no-fund/g)).toHaveLength(3)
     expect(workflowText.includes('npm audit --omit=dev')).toBe(true)
     expect(workflowText).toContain('--package-lock-only --audit-level=high')
-    expect(workflowText).toContain("git ls-files -z -- '*package-lock.json'")
+    expect(workflowText).toContain("git ls-files -z -- 'package-lock.json' '*/package-lock.json'")
     expect(workflowText).toContain('schedule:')
     expect(workflowText).toContain('npm run check:ci')
   })
@@ -209,16 +209,18 @@ describe('release workflow policy', () => {
     }
   })
 
-  test('retries Deno network-import tests without hiding persistent failures', () => {
+  test('retries Deno dependency preparation without retrying failed assertions', () => {
     const workflowText = readText(releaseWorkflowPath)
 
     expect(
       workflowText.includes(
-        "- name: Run Deno tests\n        timeout-minutes: 15\n        if: matrix.runtime == 'deno'\n        shell: bash\n        run: |"
+        "- name: Prepare Deno test dependencies\n        timeout-minutes: 5\n        if: matrix.runtime == 'deno'\n        shell: bash\n        run: |"
       )
     ).toBe(true)
     expect(workflowText.includes('for attempt in 1 2 3; do')).toBe(true)
-    expect(workflowText.includes('Deno tests failed on attempt ${attempt}/3')).toBe(true)
+    expect(workflowText).toContain('deno test --no-run && exit 0')
+    expect(workflowText.match(/deno test --allow-net/g)).toHaveLength(1)
+    expect(workflowText.indexOf('deno test --allow-net')).toBeGreaterThan(workflowText.indexOf('          done'))
     expect(workflowText.includes('if [ "$attempt" = "3" ]; then')).toBe(true)
     expect(workflowText.includes('exit "$status"')).toBe(true)
   })
@@ -236,6 +238,8 @@ describe('release workflow policy', () => {
 
     expect(steps.every((index) => index > 0)).toBe(true)
     expect([...steps].sort((a, b) => a - b)).toEqual(steps)
+    expect(publishJob).toContain("grep -qi 'E409'")
+    expect(publishJob).toContain('previously staged version')
     expect(publishJob.includes('sleep 10')).toBe(false)
     expect(publishJob.includes('npm view')).toBe(false)
   })

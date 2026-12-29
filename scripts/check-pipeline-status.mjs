@@ -31,8 +31,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   } else if (needs.test.result === 'skipped') {
     console.log(
       event === 'schedule'
-        ? 'Scheduled audit only.'
-        : 'Draft checks only. Mark ready for review to run the full matrix.'
+        ? '::notice::Scheduled audit and quality checks only.'
+        : '::notice::Draft checks only. Mark ready for review to run the full matrix.'
     )
   }
 }
