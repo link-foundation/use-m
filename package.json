@@ -37,7 +37,7 @@
     "check:packages": "node scripts/check-publishable-packages.mjs",
     "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning --disable-warning=DEP0025 --disable-warning=DEP0040 --disable-warning=DEP0125 ./node_modules/jest/bin/jest.js",
     "lint": "biome lint .",
-    "format:check": "biome format scripts/check-repository.mjs scripts/check-pipeline-status.mjs scripts/check-tarball.mjs scripts/rerun-unacquired.mjs tests/runner-recovery.test.mjs",
+    "format:check": "biome format scripts/check-repository.mjs scripts/check-pipeline-status.mjs scripts/check-tarball.mjs scripts/prepare-chrome.mjs scripts/rerun-unacquired.mjs tests/runner-recovery.test.mjs",
     "check:ci": "node scripts/check-repository.mjs && npm run lint && npm run format:check && npm test -- --runInBand --runTestsByPath tests/release-workflow-policy.test.mjs tests/runner-recovery.test.mjs tests/npm-release.test.mjs tests/source-build.test.mjs tests/test-runner-config.test.mjs",
     "test:examples": "./examples/test-examples.mjs",
     "sync:entries": "npm run build"

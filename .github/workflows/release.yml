@@ -213,8 +213,13 @@ jobs:
       - name: Install dependencies
         env:
           npm_config_cache: ${{ runner.temp }}/npm-cache
-          PUPPETEER_SKIP_DOWNLOAD: ${{ matrix.runtime == 'deno' }}
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
         run: npm ci --no-audit --no-fund
+
+      - name: Install and verify Puppeteer's pinned Chrome
+        if: matrix.runtime != 'deno'
+        timeout-minutes: 5
+        run: node scripts/prepare-chrome.mjs
 
       # All five runtimes share an immutable key per platform. Only the
       # default branch's Node 24 job should populate it after a miss.

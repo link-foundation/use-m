@@ -162,6 +162,8 @@ Run `npm run check:ci` for syntax, file limits, documentation, Biome, bundle con
 
 Open a draft PR and push commits for the fast checks. Mark it ready to run all 15 combinations of runtimes and operating systems. Subsequent pushes to a ready PR repeat the matrix. Opening a PR alone does not trigger checks. A manual run tests the selected ref without publishing. The weekly run checks workflow and repository health, including npm lockfiles.
 
+Node and Bun jobs install only Puppeteer's pinned Chrome build after `npm ci`. The setup step checks the executable and shares its path with all three browser suites. Failed downloads get up to two retries in fresh directories. Set `CI_CHROME_VERBOSE=1` on that step to log the CLI, platform and cache directory. Locally, if Puppeteer reports a missing Chrome after installation, run `npx puppeteer browsers install chrome` and check the reported path.
+
 If GitHub cannot acquire a hosted runner, inspect the job annotations and **Recover unacquired CI jobs** on the default branch. The workflow requests failed jobs and dependents at most twice. An assigned runner, actual test failure, ambiguous evidence or a newer run stops automatic recovery. When capacity returns, manually rerun failed jobs on the current revision if needed. For diagnosis set `CI_RECOVERY_VERBOSE=1` on the recovery step or `NPM_RELEASE_VERBOSE=1` for registry tracing. Both are off by default.
 
 ### Writing Tests

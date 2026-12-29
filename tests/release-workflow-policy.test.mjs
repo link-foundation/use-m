@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import { prepareChrome } from '../scripts/prepare-chrome.mjs'
 import { failures } from '../scripts/check-pipeline-status.mjs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -196,6 +197,42 @@ describe('release workflow policy', () => {
     expect(workflowText).toContain("git ls-files -z -- 'package-lock.json' '*/package-lock.json'")
     expect(workflowText).toContain('schedule:')
     expect(workflowText).toContain('npm run check:ci')
+  })
+
+  test('verifies Chrome for every Node and Bun job before switching runtimes', () => {
+    const job = jobBlocks(readText(releaseWorkflowPath)).get('test')
+    const install = job.indexOf('run: npm ci --no-audit --no-fund')
+    const prepare = job.indexOf('run: node scripts/prepare-chrome.mjs')
+    expect(install).toBeGreaterThan(0)
+    expect(prepare).toBeGreaterThan(install)
+    const setup = job.slice(job.indexOf('- name: Install dependencies'), prepare)
+    expect(setup).toContain("PUPPETEER_SKIP_DOWNLOAD: 'true'")
+    expect(setup).toContain("if: matrix.runtime != 'deno'")
+    for (const step of ['Select Node.js under test', 'Run Node.js tests', 'Run Bun tests']) {
+      expect(job.indexOf(`- name: ${step}`)).toBeGreaterThan(prepare)
+    }
+  })
+
+  test('retries a missing browser even after a successful installer exit', async () => {
+    const paths = [path.join(rootDir, 'missing-chrome'), process.execPath]
+    const delays = []
+    const executable = await prepareChrome({
+      install: () => paths.shift(),
+      wait: ms => delays.push(ms),
+      log: () => {}
+    })
+    expect(executable).toBe(process.execPath)
+    expect(delays).toEqual([5000])
+  })
+
+  test('fails setup after three unsuccessful Chrome installs', async () => {
+    let attempts = 0
+    const install = () => {
+      attempts++
+      throw new Error('download failed')
+    }
+    await expect(prepareChrome({ install, wait: () => {}, log: () => {} })).rejects.toThrow('download failed')
+    expect(attempts).toBe(3)
   })
 
   test('allows one npm cache writer per platform on main', () => {
