@@ -1196,3 +1196,496 @@ playwright  npx      -y @playwright/mcp@latest --isolated --headless --no-sandbo
 [2026-12-29T17:20:59.102Z] [INFO]    Container memory (cgroup v2): 1.1 GB used of 1.9 GB limit, peak 1.4 GB; processes killed by the OOM killer so far: 0
 [2026-12-29T17:20:59.102Z] [INFO] 📈 [RESOURCES] phase=restart_after ts=2026-12-29T17%3A20%3A59.090Z load1=1.59 load5=1.72 load15=1.81 cpuCount=12 memTotalBytes=8319238144 memAvailableBytes=5719121920 memUsedBytes=2600116224 processRssBytes=210468864 processHeapUsedBytes=77132752 processHeapTotalBytes=81383424 processExternalBytes=17477803 processHeapLimitBytes=1090256896 processHeapUsedPercent=7.074731862095004 diskPath=%2F diskTotalBytes=485473984512 diskAvailableBytes=394037932032 diskUsedBytes=66700095488 diskUsedPercent=13.73916988673392 mem=5.3%20GB%20available%20%2F%207.7%20GB%20total heap=74%20MB%20used%20of%201.0%20GB%20limit%20(7.1%25) disk=367.0%20GB%20available%20%2F%20452.1%20GB%20total cgroupVersion=2 cgroupMemLimitBytes=2079809536 cgroupMemCurrentBytes=1150005248 cgroupMemPeakBytes=1493254144 cgroupOomEvents=0 cgroupOomKills=0
 [2026-12-29T17:20:59.109Z] [INFO] 🔍 Development log finalize: issue #93, PR #94, branch issue-93-ccdeb7558d23, session 01a2c2b8-480d-7281-9bcb-f5fd25f7863c, log slice from byte 1260548
+[2026-12-29T17:21:09.853Z] [INFO]   🔒 Sanitized 38 secrets:
+[2026-12-29T17:21:09.855Z] [INFO]       • Known tokens: 0
+[2026-12-29T17:21:09.856Z] [INFO]       • Secretlint: 0 detections
+[2026-12-29T17:21:09.857Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 38 detections
+[2026-12-29T17:21:09.858Z] [INFO]       • Hex tokens: 0
+[2026-12-29T17:21:15.684Z] [INFO]   🔒 Sanitized 18 secrets:
+[2026-12-29T17:21:15.686Z] [INFO]       • Known tokens: 0
+[2026-12-29T17:21:15.687Z] [INFO]       • Secretlint: 0 detections
+[2026-12-29T17:21:15.688Z] [INFO]       • @link-foundation/sensitive-data-sanitizer: 18 detections
+[2026-12-29T17:21:15.688Z] [INFO]       • Hex tokens: 0
+[2026-12-29T17:21:24.824Z] [INFO] 🧾 Development log artifacts written to dev/log/issues/93/pulls/94/sessions/01a2c2b8-480d-7281-9bcb-f5fd25f7863c (log bytes 1260548-1986237)
+[2026-12-29T17:21:24.825Z] [INFO] 🧾 Development log artifacts written to ./dev/log/issues/93/pulls/94
+[2026-12-29T17:21:24.929Z] [STDOUT] [issue-93-ccdeb7558d23 a4df0bf] Add development log for issue #93 PR #94
+ 3 files changed, 1848 insertions(+)
+ create mode 100644 dev/log/issues/93/pulls/94/sessions/01a2c2b8-480d-7281-9bcb-f5fd25f7863c/codex-01a2c2b8-480d-7281-9bcb-f5fd25f7863c.jsonl
+ create mode 100644 dev/log/issues/93/pulls/94/sessions/01a2c2b8-480d-7281-9bcb-f5fd25f7863c/metadata.json
+ create mode 100644 dev/log/issues/93/pulls/94/sessions/01a2c2b8-480d-7281-9bcb-f5fd25f7863c/solve.log
+[2026-12-29T17:21:24.930Z] [INFO] ✅ Development log committed
+[2026-12-29T17:21:29.618Z] [STDOUT] To https://github.com/link-foundation/use-m.git
+   5075b8c..a4df0bf  issue-93-ccdeb7558d23 -> issue-93-ccdeb7558d23
+[2026-12-29T17:21:29.629Z] [INFO] ✅ Development log pushed
+[2026-12-29T17:21:50.110Z] [INFO]    🔍 PR #94 draft state: isDraft=false, state=OPEN
+[2026-12-29T17:21:50.113Z] [INFO]   ✅ PR status:              Already in ready for review
+[2026-12-29T17:21:50.115Z] [INFO] 🔍 Checking if AI created any comments during session (--auto-attach-solution-summary)...
+[2026-12-29T17:21:51.314Z] [INFO] 🔎 Checking comments by 'konard' after session start 2026-12-29T16:52:25.872Z (PR #94, issue #93)
+[2026-12-29T17:21:52.531Z] [INFO]    ⏭️  Skipped pr tool-tracked comment IDs: 1
+[2026-12-29T17:21:52.532Z] [INFO]    📨 PR conversation comments after session start by 'konard' (excluding tool-generated): 0
+[2026-12-29T17:21:53.719Z] [INFO]    📝 PR review (inline) comments after session start by 'konard': 0
+[2026-12-29T17:21:54.966Z] [INFO]    📝 PR reviews after session start by 'konard': 0
+[2026-12-29T17:21:56.085Z] [INFO]    📨 Issue comments after session start by 'konard' (excluding tool-generated): 0
+[2026-12-29T17:21:56.087Z] [INFO] 📝 No AI comments detected, attaching working session summary...
+[2026-12-29T17:22:14.638Z] [INFO] ✅ Working session summary attached to pr #94 (id=8193785999)
+[2026-12-29T17:22:14.640Z] [INFO] 
+[2026-12-29T17:22:14.641Z] [INFO] 📎 Uploading session log...  
+[2026-12-29T17:22:14.643Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"uploading-log","since":"2026-12-29T17:22:14.643Z","at":"2026-12-29T17:22:14.643Z"}
+[2026-12-29T17:22:14.644Z] [STDERR] [use-m] use('fs') joined an in-flight load (alias fs-v-latest)
+[2026-12-29T17:22:14.656Z] [INFO] 📈 Resource usage (log upload start, 2MB log):
+[2026-12-29T17:22:14.656Z] [INFO]    CPU load: 1.69 1.78 1.83 (12 CPUs)
+[2026-12-29T17:22:14.656Z] [INFO]    Memory: 5.5 GB available / 7.7 GB total (2.3 GB used)
+[2026-12-29T17:22:14.656Z] [INFO]    Process RSS: 204 MB, V8 heap: 63 MB used of 1.0 GB limit (6.1%)
+[2026-12-29T17:22:14.656Z] [INFO]    Disk (/): 367.0 GB available / 452.1 GB total (13.7% used)
+[2026-12-29T17:22:14.656Z] [INFO]    Container memory (cgroup v2): 1.1 GB used of 1.9 GB limit, peak 1.4 GB; processes killed by the OOM killer so far: 0
+[2026-12-29T17:22:14.656Z] [INFO] 📈 [RESOURCES] phase=log_upload_start ts=2026-12-29T17%3A22%3A14.652Z load1=1.69 load5=1.78 load15=1.83 cpuCount=12 memTotalBytes=8319238144 memAvailableBytes=5880750080 memUsedBytes=2438488064 processRssBytes=213884928 processHeapUsedBytes=66096160 processHeapTotalBytes=70557696 processExternalBytes=14216978 processHeapLimitBytes=1090256896 processHeapUsedPercent=6.062439067571832 diskPath=%2F diskTotalBytes=485473984512 diskAvailableBytes=394033774592 diskUsedBytes=66704252928 diskUsedPercent=13.740026253940535 mem=5.5%20GB%20available%20%2F%207.7%20GB%20total heap=63%20MB%20used%20of%201.0%20GB%20limit%20(6.1%25) disk=367.0%20GB%20available%20%2F%20452.1%20GB%20total cgroupVersion=2 cgroupMemLimitBytes=2079809536 cgroupMemCurrentBytes=1157050368 cgroupMemPeakBytes=1493254144 cgroupOomEvents=0 cgroupOomKills=0
+[2026-12-29T17:22:14.663Z] [INFO]   🤖 Using result JSON modelUsage (1 models): gpt-6.3-astra
+[2026-12-29T17:22:24.685Z] [INFO]   🤖 Model info fetched for comment
+[2026-12-29T17:22:24.694Z] [INFO]   ⏭️  Log is 2MB — skipping inline comment construction, the log goes straight to gh-upload-log
+[2026-12-29T17:22:24.695Z] [INFO]   📁 Log file too large for inline comment (2MB), using gh-upload-log
+[2026-12-29T17:22:24.697Z] [INFO]   📎 Uploading log using gh-upload-log...
+[2026-12-29T17:22:26.087Z] [INFO]   🔍 Repository visibility: public, log upload will be public
+[2026-12-29T17:22:33.401Z] [INFO]   🧼 Streamed sanitize: 1991549 bytes in 2 block(s)
+[2026-12-29T17:22:33.416Z] [INFO]   📤 Running: gh-upload-log /tmp/hive-mind-log-upload-dGfrAr/sanitized.log --public --description "Solution draft log for https://github.com/link-foundation/use-m/pull/94" --verbose
+[2026-12-29T17:22:33.422Z] [STDERR] [use-m] use('child_process') joined an in-flight load (alias child_process-v-latest)
+[2026-12-29T17:22:48.659Z] [INFO]   🔍 Fetching gist metadata for raw URL resolution (gistId=1936c5746b6e53366714c392f661676c)
+[2026-12-29T17:22:50.491Z] [INFO]   📥 Gist metadata fetch completed (code=0)
+[2026-12-29T17:22:50.500Z] [INFO]   🧩 Gist metadata resolved owner=konard, commitSha=78031fa92010ae13608cb32a7d4d423d167fa950, fileName=tmp-hive-mind-log-upload-dGfrAr-sanitized.log.txt
+[2026-12-29T17:22:50.509Z] [INFO]   ✅ Upload successful: https://gist.github.com/konard/1936c5746b6e53366714c392f661676c
+[2026-12-29T17:22:50.511Z] [INFO]   📊 Type: gist, Chunks: 1
+[2026-12-29T17:22:50.514Z] [INFO]   🔗 Raw URL: https://gist.githubusercontent.com/konard/1936c5746b6e53366714c392f661676c/raw/78031fa92010ae13608cb32a7d4d423d167fa950/tmp-hive-mind-log-upload-dGfrAr-sanitized.log.txt
+[2026-12-29T17:22:50.564Z] [STDERR] [use-m] use('fs') joined an in-flight load (alias fs-v-latest)
+[2026-12-29T17:22:52.495Z] [INFO]   ✅ Solution draft log uploaded to Pull Request as public Gist (comment id=8193805235)
+[2026-12-29T17:22:52.496Z] [INFO]   🔗 Log URL: https://gist.githubusercontent.com/konard/1936c5746b6e53366714c392f661676c/raw/78031fa92010ae13608cb32a7d4d423d167fa950/tmp-hive-mind-log-upload-dGfrAr-sanitized.log.txt
+[2026-12-29T17:22:52.497Z] [INFO]   📊 Log size: 1943KB
+[2026-12-29T17:22:52.504Z] [INFO] 📈 Resource usage (log upload end):
+[2026-12-29T17:22:52.504Z] [INFO]    CPU load: 1.47 1.71 1.80 (12 CPUs)
+[2026-12-29T17:22:52.504Z] [INFO]    Memory: 5.4 GB available / 7.7 GB total (2.4 GB used)
+[2026-12-29T17:22:52.504Z] [INFO]    Process RSS: 206 MB, V8 heap: 65 MB used of 1.0 GB limit (6.2%)
+[2026-12-29T17:22:52.504Z] [INFO]    Disk (/): 367.0 GB available / 452.1 GB total (13.7% used)
+[2026-12-29T17:22:52.504Z] [INFO]    Container memory (cgroup v2): 1.1 GB used of 1.9 GB limit, peak 1.5 GB; processes killed by the OOM killer so far: 0
+[2026-12-29T17:22:52.504Z] [INFO] 📈 [RESOURCES] phase=log_upload_end ts=2026-12-29T17%3A22%3A52.498Z load1=1.47 load5=1.71 load15=1.8 cpuCount=12 memTotalBytes=8319238144 memAvailableBytes=5775638528 memUsedBytes=2543599616 processRssBytes=215707648 processHeapUsedBytes=67901152 processHeapTotalBytes=71536640 processExternalBytes=6110790 processHeapLimitBytes=1090256896 processHeapUsedPercent=6.227995644798931 diskPath=%2F diskTotalBytes=485473984512 diskAvailableBytes=394033364992 diskUsedBytes=66704662528 diskUsedPercent=13.740110625093896 mem=5.4%20GB%20available%20%2F%207.7%20GB%20total heap=65%20MB%20used%20of%201.0%20GB%20limit%20(6.2%25) disk=367.0%20GB%20available%20%2F%20452.1%20GB%20total cgroupVersion=2 cgroupMemLimitBytes=2079809536 cgroupMemCurrentBytes=1191075840 cgroupMemPeakBytes=1610956800 cgroupOomEvents=0 cgroupOomKills=0
+[2026-12-29T17:22:52.506Z] [INFO]    ✅ Session log uploaded to PR 
+[2026-12-29T17:22:52.508Z] [INFO]   🔗 Verifying PR issue link after iteration... 
+[2026-12-29T17:22:58.825Z] [INFO] 
+[2026-12-29T17:22:58.826Z] [INFO] ✅ CODEX execution completed: Checking if PR is now mergeable...
+[2026-12-29T17:23:05.376Z] [INFO]   ⏱️ Next check in:          120 seconds...
+[2026-12-29T17:23:05.378Z] [INFO] 
+[2026-12-29T17:25:05.405Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":6,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:25:05.396Z"}
+[2026-12-29T17:25:12.016Z] [INFO] 🔍 Check #6:                 2026-12-29T17:25:05.394Z
+[2026-12-29T17:25:12.017Z] [INFO]   🔄 New commit detected:    30b1538 → a4df0bf (resetting CI check counter)
+[2026-12-29T17:25:16.054Z] [VERBOSE] [VERBOSE] /merge: PR #94 detailed CI status: pending
+[2026-12-29T17:25:16.068Z] [VERBOSE] [VERBOSE] /merge:   Total: 4, Passed: 2, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 0, Queued: 2
+[2026-12-29T17:25:16.071Z] [INFO] [VERBOSE] /merge: 2 check-run(s) still running/queued on PR #94 HEAD https://github.com/link-foundation/use-m/pull/94/commits/a4df0bfde69a96cfcaed776ffe78e5d058e020f3:
+[2026-12-29T17:25:16.072Z] [VERBOSE] [2026-12-29T17:25:16.072Z] [VERBOSE] /merge: 2 check-run(s) still running/queued on PR #94 HEAD https://github.com/link-foundation/use-m/pull/94/commits/a4df0bfde69a96cfcaed776ffe78e5d058e020f3:
+[2026-12-29T17:25:16.072Z] [INFO] [VERBOSE] /merge:   - Check repository and audit lockfiles: queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162672344740
+[2026-12-29T17:25:16.073Z] [VERBOSE] [2026-12-29T17:25:16.073Z] [VERBOSE] /merge:   - Check repository and audit lockfiles: queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162672344740
+[2026-12-29T17:25:16.074Z] [INFO] [VERBOSE] /merge:   - Lint workflows: queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162672344699
+[2026-12-29T17:25:16.074Z] [VERBOSE] [2026-12-29T17:25:16.074Z] [VERBOSE] /merge:   - Lint workflows: queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162672344699
+[2026-12-29T17:25:17.392Z] [VERBOSE] [VERBOSE] /merge: PR #94 mergeable: true, state: UNSTABLE, isDraft: false
+[2026-12-29T17:25:17.394Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":6,"blocker":"ci_pending","blockerLabel":"CI","detail":"CI/CD checks are still running or queued","since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:25:17.393Z"}
+[2026-12-29T17:25:29.544Z] [INFO] 🧹 Cleaned up .playwright-mcp/ folder (browser automation artifacts)
+[2026-12-29T17:25:47.691Z] [INFO]   ⏳ Waiting for CI:         CI/CD checks are still running or queued
+[2026-12-29T17:25:47.695Z] [INFO]                            Check repository and audit lockfiles [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162672344740
+[2026-12-29T17:25:47.697Z] [INFO]                            Lint workflows [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162672344699
+[2026-12-29T17:25:47.699Z] [INFO]   ⏱️ Next check in:          120 seconds...
+[2026-12-29T17:25:47.700Z] [INFO] 
+[2026-12-29T17:27:47.835Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":7,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:27:47.813Z"}
+[2026-12-29T17:27:54.177Z] [INFO] 🔍 Check #7:                 2026-12-29T17:27:47.813Z
+[2026-12-29T17:27:57.856Z] [VERBOSE] [VERBOSE] /merge: PR #94 detailed CI status: pending
+[2026-12-29T17:27:57.876Z] [VERBOSE] [VERBOSE] /merge:   Total: 19, Passed: 4, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 0, Queued: 15
+[2026-12-29T17:27:57.881Z] [INFO] [VERBOSE] /merge: 15 check-run(s) still running/queued on PR #94 HEAD https://github.com/link-foundation/use-m/pull/94/commits/a4df0bfde69a96cfcaed776ffe78e5d058e020f3:
+[2026-12-29T17:27:57.882Z] [VERBOSE] [2026-12-29T17:27:57.881Z] [VERBOSE] /merge: 15 check-run(s) still running/queued on PR #94 HEAD https://github.com/link-foundation/use-m/pull/94/commits/a4df0bfde69a96cfcaed776ffe78e5d058e020f3:
+[2026-12-29T17:27:57.883Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 20.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:27:57.884Z] [VERBOSE] [2026-12-29T17:27:57.884Z] [VERBOSE] /merge:   - Test on Node.js 20.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:27:57.885Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 20.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:27:57.885Z] [VERBOSE] [2026-12-29T17:27:57.885Z] [VERBOSE] /merge:   - Test on Node.js 20.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:27:57.886Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:27:57.888Z] [VERBOSE] [2026-12-29T17:27:57.888Z] [VERBOSE] /merge:   - Test on Node.js 22.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:27:57.888Z] [INFO] [VERBOSE] /merge:   - Test on deno (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:27:57.889Z] [VERBOSE] [2026-12-29T17:27:57.889Z] [VERBOSE] /merge:   - Test on deno (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:27:57.889Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:27:57.890Z] [VERBOSE] [2026-12-29T17:27:57.890Z] [VERBOSE] /merge:   - Test on Node.js 24.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:27:57.890Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:27:57.891Z] [VERBOSE] [2026-12-29T17:27:57.890Z] [VERBOSE] /merge:   - Test on Node.js 24.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:27:57.891Z] [INFO] [VERBOSE] /merge:   - Test on bun (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:27:57.892Z] [VERBOSE] [2026-12-29T17:27:57.891Z] [VERBOSE] /merge:   - Test on bun (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:27:57.892Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:27:57.892Z] [VERBOSE] [2026-12-29T17:27:57.892Z] [VERBOSE] /merge:   - Test on Node.js 22.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:27:57.893Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483142
+[2026-12-29T17:27:57.893Z] [VERBOSE] [2026-12-29T17:27:57.893Z] [VERBOSE] /merge:   - Test on Node.js 24.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483142
+[2026-12-29T17:27:57.894Z] [INFO] [VERBOSE] /merge:   - Test on deno (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483117
+[2026-12-29T17:27:57.894Z] [VERBOSE] [2026-12-29T17:27:57.894Z] [VERBOSE] /merge:   - Test on deno (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483117
+[2026-12-29T17:27:57.894Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:27:57.895Z] [VERBOSE] [2026-12-29T17:27:57.895Z] [VERBOSE] /merge:   - Test on Node.js 22.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:27:57.896Z] [INFO] [VERBOSE] /merge:   - Test on bun (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483094
+[2026-12-29T17:27:57.896Z] [VERBOSE] [2026-12-29T17:27:57.896Z] [VERBOSE] /merge:   - Test on bun (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483094
+[2026-12-29T17:27:57.896Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 20.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483086
+[2026-12-29T17:27:57.897Z] [VERBOSE] [2026-12-29T17:27:57.897Z] [VERBOSE] /merge:   - Test on Node.js 20.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483086
+[2026-12-29T17:27:57.898Z] [INFO] [VERBOSE] /merge:   - Test on bun (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:27:57.898Z] [VERBOSE] [2026-12-29T17:27:57.898Z] [VERBOSE] /merge:   - Test on bun (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:27:57.899Z] [INFO] [VERBOSE] /merge:   - Test on deno (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:27:57.899Z] [VERBOSE] [2026-12-29T17:27:57.899Z] [VERBOSE] /merge:   - Test on deno (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:27:59.269Z] [VERBOSE] [VERBOSE] /merge: PR #94 mergeable: true, state: UNSTABLE, isDraft: false
+[2026-12-29T17:27:59.272Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":7,"blocker":"ci_pending","blockerLabel":"CI","detail":"CI/CD checks are still running or queued","since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:27:59.270Z"}
+[2026-12-29T17:28:33.342Z] [INFO]   ⏳ Waiting for CI:         CI/CD checks are still running or queued
+[2026-12-29T17:28:33.350Z] [INFO]                            Test on Node.js 20.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:28:33.354Z] [INFO]                            Test on Node.js 20.x (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:28:33.357Z] [INFO]                            Test on Node.js 22.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:28:33.359Z] [INFO]                            Test on deno (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:28:33.365Z] [INFO]                            Test on Node.js 24.x (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:28:33.370Z] [INFO]                            Test on Node.js 24.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:28:33.376Z] [INFO]                            Test on bun (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:28:33.393Z] [INFO]                            Test on Node.js 22.x (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:28:33.396Z] [INFO]                            Test on Node.js 24.x (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483142
+[2026-12-29T17:28:33.398Z] [INFO]                            Test on deno (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483117
+[2026-12-29T17:28:33.399Z] [INFO]                            Test on Node.js 22.x (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:28:33.401Z] [INFO]                            Test on bun (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483094
+[2026-12-29T17:28:33.403Z] [INFO]                            Test on Node.js 20.x (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483086
+[2026-12-29T17:28:33.404Z] [INFO]                            Test on bun (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:28:33.404Z] [INFO]                            Test on deno (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:28:33.406Z] [INFO]   ⏱️ Next check in:          120 seconds...
+[2026-12-29T17:28:33.407Z] [INFO] 
+[2026-12-29T17:30:33.445Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":8,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:30:33.424Z"}
+[2026-12-29T17:30:39.835Z] [INFO] 🔍 Check #8:                 2026-12-29T17:30:33.421Z
+[2026-12-29T17:30:45.055Z] [VERBOSE] [VERBOSE] /merge: PR #94 detailed CI status: pending
+[2026-12-29T17:30:45.077Z] [VERBOSE] [VERBOSE] /merge:   Total: 19, Passed: 4, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 0, Queued: 15
+[2026-12-29T17:30:45.082Z] [INFO] [VERBOSE] /merge: 15 check-run(s) still running/queued on PR #94 HEAD https://github.com/link-foundation/use-m/pull/94/commits/a4df0bfde69a96cfcaed776ffe78e5d058e020f3:
+[2026-12-29T17:30:45.083Z] [VERBOSE] [2026-12-29T17:30:45.083Z] [VERBOSE] /merge: 15 check-run(s) still running/queued on PR #94 HEAD https://github.com/link-foundation/use-m/pull/94/commits/a4df0bfde69a96cfcaed776ffe78e5d058e020f3:
+[2026-12-29T17:30:45.085Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 20.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:30:45.086Z] [VERBOSE] [2026-12-29T17:30:45.085Z] [VERBOSE] /merge:   - Test on Node.js 20.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:30:45.087Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 20.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:30:45.087Z] [VERBOSE] [2026-12-29T17:30:45.087Z] [VERBOSE] /merge:   - Test on Node.js 20.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:30:45.087Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:30:45.088Z] [VERBOSE] [2026-12-29T17:30:45.088Z] [VERBOSE] /merge:   - Test on Node.js 22.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:30:45.089Z] [INFO] [VERBOSE] /merge:   - Test on deno (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:30:45.089Z] [VERBOSE] [2026-12-29T17:30:45.089Z] [VERBOSE] /merge:   - Test on deno (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:30:45.089Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:30:45.090Z] [VERBOSE] [2026-12-29T17:30:45.090Z] [VERBOSE] /merge:   - Test on Node.js 24.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:30:45.090Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:30:45.091Z] [VERBOSE] [2026-12-29T17:30:45.090Z] [VERBOSE] /merge:   - Test on Node.js 24.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:30:45.091Z] [INFO] [VERBOSE] /merge:   - Test on bun (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:30:45.091Z] [VERBOSE] [2026-12-29T17:30:45.091Z] [VERBOSE] /merge:   - Test on bun (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:30:45.092Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:30:45.092Z] [VERBOSE] [2026-12-29T17:30:45.092Z] [VERBOSE] /merge:   - Test on Node.js 22.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:30:45.093Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483142
+[2026-12-29T17:30:45.093Z] [VERBOSE] [2026-12-29T17:30:45.093Z] [VERBOSE] /merge:   - Test on Node.js 24.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483142
+[2026-12-29T17:30:45.094Z] [INFO] [VERBOSE] /merge:   - Test on deno (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483117
+[2026-12-29T17:30:45.094Z] [VERBOSE] [2026-12-29T17:30:45.094Z] [VERBOSE] /merge:   - Test on deno (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483117
+[2026-12-29T17:30:45.094Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:30:45.095Z] [VERBOSE] [2026-12-29T17:30:45.095Z] [VERBOSE] /merge:   - Test on Node.js 22.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:30:45.095Z] [INFO] [VERBOSE] /merge:   - Test on bun (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483094
+[2026-12-29T17:30:45.095Z] [VERBOSE] [2026-12-29T17:30:45.095Z] [VERBOSE] /merge:   - Test on bun (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483094
+[2026-12-29T17:30:45.096Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 20.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483086
+[2026-12-29T17:30:45.096Z] [VERBOSE] [2026-12-29T17:30:45.096Z] [VERBOSE] /merge:   - Test on Node.js 20.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483086
+[2026-12-29T17:30:45.097Z] [INFO] [VERBOSE] /merge:   - Test on bun (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:30:45.097Z] [VERBOSE] [2026-12-29T17:30:45.097Z] [VERBOSE] /merge:   - Test on bun (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:30:45.097Z] [INFO] [VERBOSE] /merge:   - Test on deno (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:30:45.098Z] [VERBOSE] [2026-12-29T17:30:45.098Z] [VERBOSE] /merge:   - Test on deno (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:30:46.454Z] [VERBOSE] [VERBOSE] /merge: PR #94 mergeable: true, state: UNSTABLE, isDraft: false
+[2026-12-29T17:30:46.455Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":8,"blocker":"ci_pending","blockerLabel":"CI","detail":"CI/CD checks are still running or queued","since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:30:46.455Z"}
+[2026-12-29T17:31:19.656Z] [INFO]   ⏳ Waiting for CI:         CI/CD checks are still running or queued
+[2026-12-29T17:31:19.659Z] [INFO]                            Test on Node.js 20.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:31:19.661Z] [INFO]                            Test on Node.js 20.x (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:31:19.663Z] [INFO]                            Test on Node.js 22.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:31:19.665Z] [INFO]                            Test on deno (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:31:19.669Z] [INFO]                            Test on Node.js 24.x (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:31:19.671Z] [INFO]                            Test on Node.js 24.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:31:19.673Z] [INFO]                            Test on bun (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:31:19.677Z] [INFO]                            Test on Node.js 22.x (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:31:19.679Z] [INFO]                            Test on Node.js 24.x (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483142
+[2026-12-29T17:31:19.688Z] [INFO]                            Test on deno (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483117
+[2026-12-29T17:31:19.691Z] [INFO]                            Test on Node.js 22.x (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:31:19.693Z] [INFO]                            Test on bun (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483094
+[2026-12-29T17:31:19.694Z] [INFO]                            Test on Node.js 20.x (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483086
+[2026-12-29T17:31:19.694Z] [INFO]                            Test on bun (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:31:19.696Z] [INFO]                            Test on deno (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:31:19.697Z] [INFO]   ⏱️ Next check in:          120 seconds...
+[2026-12-29T17:31:19.698Z] [INFO] 
+[2026-12-29T17:33:19.831Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":9,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:33:19.807Z"}
+[2026-12-29T17:33:26.364Z] [INFO] 🔍 Check #9:                 2026-12-29T17:33:19.807Z
+[2026-12-29T17:33:30.254Z] [VERBOSE] [VERBOSE] /merge: PR #94 detailed CI status: pending
+[2026-12-29T17:33:30.274Z] [VERBOSE] [VERBOSE] /merge:   Total: 19, Passed: 5, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 2, Queued: 12
+[2026-12-29T17:33:30.277Z] [INFO] [VERBOSE] /merge: 14 check-run(s) still running/queued on PR #94 HEAD https://github.com/link-foundation/use-m/pull/94/commits/a4df0bfde69a96cfcaed776ffe78e5d058e020f3:
+[2026-12-29T17:33:30.278Z] [VERBOSE] [2026-12-29T17:33:30.277Z] [VERBOSE] /merge: 14 check-run(s) still running/queued on PR #94 HEAD https://github.com/link-foundation/use-m/pull/94/commits/a4df0bfde69a96cfcaed776ffe78e5d058e020f3:
+[2026-12-29T17:33:30.280Z] [INFO] [VERBOSE] /merge:   - Test on bun (windows-2025): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483094
+[2026-12-29T17:33:30.280Z] [VERBOSE] [2026-12-29T17:33:30.280Z] [VERBOSE] /merge:   - Test on bun (windows-2025): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483094
+[2026-12-29T17:33:30.281Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 20.x (macos-26-intel): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483086
+[2026-12-29T17:33:30.281Z] [VERBOSE] [2026-12-29T17:33:30.281Z] [VERBOSE] /merge:   - Test on Node.js 20.x (macos-26-intel): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483086
+[2026-12-29T17:33:30.282Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 20.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:33:30.283Z] [VERBOSE] [2026-12-29T17:33:30.282Z] [VERBOSE] /merge:   - Test on Node.js 20.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:33:30.283Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 20.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:33:30.283Z] [VERBOSE] [2026-12-29T17:33:30.283Z] [VERBOSE] /merge:   - Test on Node.js 20.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:33:30.283Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:33:30.284Z] [VERBOSE] [2026-12-29T17:33:30.284Z] [VERBOSE] /merge:   - Test on Node.js 22.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:33:30.284Z] [INFO] [VERBOSE] /merge:   - Test on deno (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:33:30.285Z] [VERBOSE] [2026-12-29T17:33:30.284Z] [VERBOSE] /merge:   - Test on deno (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:33:30.285Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:33:30.286Z] [VERBOSE] [2026-12-29T17:33:30.285Z] [VERBOSE] /merge:   - Test on Node.js 24.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:33:30.286Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:33:30.286Z] [VERBOSE] [2026-12-29T17:33:30.286Z] [VERBOSE] /merge:   - Test on Node.js 24.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:33:30.287Z] [INFO] [VERBOSE] /merge:   - Test on bun (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:33:30.288Z] [VERBOSE] [2026-12-29T17:33:30.287Z] [VERBOSE] /merge:   - Test on bun (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:33:30.288Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:33:30.288Z] [VERBOSE] [2026-12-29T17:33:30.288Z] [VERBOSE] /merge:   - Test on Node.js 22.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:33:30.289Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483142
+[2026-12-29T17:33:30.289Z] [VERBOSE] [2026-12-29T17:33:30.289Z] [VERBOSE] /merge:   - Test on Node.js 24.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483142
+[2026-12-29T17:33:30.290Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:33:30.290Z] [VERBOSE] [2026-12-29T17:33:30.290Z] [VERBOSE] /merge:   - Test on Node.js 22.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:33:30.290Z] [INFO] [VERBOSE] /merge:   - Test on bun (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:33:30.291Z] [VERBOSE] [2026-12-29T17:33:30.291Z] [VERBOSE] /merge:   - Test on bun (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:33:30.291Z] [INFO] [VERBOSE] /merge:   - Test on deno (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:33:30.292Z] [VERBOSE] [2026-12-29T17:33:30.291Z] [VERBOSE] /merge:   - Test on deno (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:33:31.662Z] [VERBOSE] [VERBOSE] /merge: PR #94 mergeable: true, state: UNSTABLE, isDraft: false
+[2026-12-29T17:33:31.665Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":9,"blocker":"ci_pending","blockerLabel":"CI","detail":"CI/CD checks are still running or queued","since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:33:31.664Z"}
+[2026-12-29T17:34:02.418Z] [INFO]   ⏳ Waiting for CI:         CI/CD checks are still running or queued
+[2026-12-29T17:34:02.430Z] [INFO]                            Test on bun (windows-2025) [in_progress] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483094
+[2026-12-29T17:34:02.433Z] [INFO]                            Test on Node.js 20.x (macos-26-intel) [in_progress] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483086
+[2026-12-29T17:34:02.436Z] [INFO]                            Test on Node.js 20.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:34:02.438Z] [INFO]                            Test on Node.js 20.x (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:34:02.440Z] [INFO]                            Test on Node.js 22.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:34:02.442Z] [INFO]                            Test on deno (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:34:02.444Z] [INFO]                            Test on Node.js 24.x (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:34:02.446Z] [INFO]                            Test on Node.js 24.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:34:02.449Z] [INFO]                            Test on bun (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:34:02.471Z] [INFO]                            Test on Node.js 22.x (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:34:02.475Z] [INFO]                            Test on Node.js 24.x (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483142
+[2026-12-29T17:34:02.476Z] [INFO]                            Test on Node.js 22.x (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:34:02.479Z] [INFO]                            Test on bun (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:34:02.482Z] [INFO]                            Test on deno (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:34:02.485Z] [INFO]   ⏱️ Next check in:          120 seconds...
+[2026-12-29T17:34:02.486Z] [INFO] 
+[2026-12-29T17:36:02.562Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":10,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:36:02.543Z"}
+[2026-12-29T17:36:10.581Z] [INFO] 🔍 Check #10:                2026-12-29T17:36:02.542Z
+[2026-12-29T17:36:15.476Z] [VERBOSE] [VERBOSE] /merge: PR #94 detailed CI status: pending
+[2026-12-29T17:36:15.492Z] [VERBOSE] [VERBOSE] /merge:   Total: 19, Passed: 6, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 1, Queued: 12
+[2026-12-29T17:36:15.498Z] [INFO] [VERBOSE] /merge: 13 check-run(s) still running/queued on PR #94 HEAD https://github.com/link-foundation/use-m/pull/94/commits/a4df0bfde69a96cfcaed776ffe78e5d058e020f3:
+[2026-12-29T17:36:15.499Z] [VERBOSE] [2026-12-29T17:36:15.499Z] [VERBOSE] /merge: 13 check-run(s) still running/queued on PR #94 HEAD https://github.com/link-foundation/use-m/pull/94/commits/a4df0bfde69a96cfcaed776ffe78e5d058e020f3:
+[2026-12-29T17:36:15.501Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 20.x (macos-26-intel): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483086
+[2026-12-29T17:36:15.501Z] [VERBOSE] [2026-12-29T17:36:15.501Z] [VERBOSE] /merge:   - Test on Node.js 20.x (macos-26-intel): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483086
+[2026-12-29T17:36:15.502Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 20.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:36:15.503Z] [VERBOSE] [2026-12-29T17:36:15.502Z] [VERBOSE] /merge:   - Test on Node.js 20.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:36:15.503Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 20.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:36:15.504Z] [VERBOSE] [2026-12-29T17:36:15.504Z] [VERBOSE] /merge:   - Test on Node.js 20.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:36:15.505Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:36:15.505Z] [VERBOSE] [2026-12-29T17:36:15.505Z] [VERBOSE] /merge:   - Test on Node.js 22.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:36:15.506Z] [INFO] [VERBOSE] /merge:   - Test on deno (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:36:15.506Z] [VERBOSE] [2026-12-29T17:36:15.506Z] [VERBOSE] /merge:   - Test on deno (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:36:15.506Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:36:15.507Z] [VERBOSE] [2026-12-29T17:36:15.507Z] [VERBOSE] /merge:   - Test on Node.js 24.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:36:15.507Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:36:15.507Z] [VERBOSE] [2026-12-29T17:36:15.507Z] [VERBOSE] /merge:   - Test on Node.js 24.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:36:15.508Z] [INFO] [VERBOSE] /merge:   - Test on bun (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:36:15.508Z] [VERBOSE] [2026-12-29T17:36:15.508Z] [VERBOSE] /merge:   - Test on bun (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:36:15.509Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:36:15.509Z] [VERBOSE] [2026-12-29T17:36:15.509Z] [VERBOSE] /merge:   - Test on Node.js 22.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:36:15.510Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483142
+[2026-12-29T17:36:15.510Z] [VERBOSE] [2026-12-29T17:36:15.510Z] [VERBOSE] /merge:   - Test on Node.js 24.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483142
+[2026-12-29T17:36:15.510Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:36:15.511Z] [VERBOSE] [2026-12-29T17:36:15.511Z] [VERBOSE] /merge:   - Test on Node.js 22.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:36:15.511Z] [INFO] [VERBOSE] /merge:   - Test on bun (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:36:15.512Z] [VERBOSE] [2026-12-29T17:36:15.511Z] [VERBOSE] /merge:   - Test on bun (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:36:15.512Z] [INFO] [VERBOSE] /merge:   - Test on deno (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:36:15.513Z] [VERBOSE] [2026-12-29T17:36:15.512Z] [VERBOSE] /merge:   - Test on deno (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:36:18.413Z] [VERBOSE] [VERBOSE] /merge: PR #94 mergeable: true, state: UNSTABLE, isDraft: false
+[2026-12-29T17:36:18.418Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":10,"blocker":"ci_pending","blockerLabel":"CI","detail":"CI/CD checks are still running or queued","since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:36:18.416Z"}
+[2026-12-29T17:37:03.516Z] [INFO]   ⏳ Waiting for CI:         CI/CD checks are still running or queued
+[2026-12-29T17:37:03.520Z] [INFO]                            Test on Node.js 20.x (macos-26-intel) [in_progress] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483086
+[2026-12-29T17:37:03.524Z] [INFO]                            Test on Node.js 20.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:37:03.536Z] [INFO]                            Test on Node.js 20.x (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:37:03.547Z] [INFO]                            Test on Node.js 22.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:37:03.552Z] [INFO]                            Test on deno (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:37:03.553Z] [INFO]                            Test on Node.js 24.x (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:37:03.555Z] [INFO]                            Test on Node.js 24.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:37:03.558Z] [INFO]                            Test on bun (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:37:03.567Z] [INFO]                            Test on Node.js 22.x (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:37:03.569Z] [INFO]                            Test on Node.js 24.x (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483142
+[2026-12-29T17:37:03.570Z] [INFO]                            Test on Node.js 22.x (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:37:03.571Z] [INFO]                            Test on bun (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:37:03.572Z] [INFO]                            Test on deno (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:37:03.574Z] [INFO]   ⏱️ Next check in:          120 seconds...
+[2026-12-29T17:37:03.575Z] [INFO] 
+[2026-12-29T17:39:03.647Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":11,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:39:03.626Z"}
+[2026-12-29T17:39:11.324Z] [INFO] 🔍 Check #11:                2026-12-29T17:39:03.625Z
+[2026-12-29T17:39:15.241Z] [VERBOSE] [VERBOSE] /merge: PR #94 detailed CI status: pending
+[2026-12-29T17:39:15.258Z] [VERBOSE] [VERBOSE] /merge:   Total: 19, Passed: 7, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 1, Queued: 11
+[2026-12-29T17:39:15.262Z] [INFO] [VERBOSE] /merge: 12 check-run(s) still running/queued on PR #94 HEAD https://github.com/link-foundation/use-m/pull/94/commits/a4df0bfde69a96cfcaed776ffe78e5d058e020f3:
+[2026-12-29T17:39:15.262Z] [VERBOSE] [2026-12-29T17:39:15.262Z] [VERBOSE] /merge: 12 check-run(s) still running/queued on PR #94 HEAD https://github.com/link-foundation/use-m/pull/94/commits/a4df0bfde69a96cfcaed776ffe78e5d058e020f3:
+[2026-12-29T17:39:15.264Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (windows-2025): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483142
+[2026-12-29T17:39:15.265Z] [VERBOSE] [2026-12-29T17:39:15.264Z] [VERBOSE] /merge:   - Test on Node.js 24.x (windows-2025): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483142
+[2026-12-29T17:39:15.267Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 20.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:39:15.267Z] [VERBOSE] [2026-12-29T17:39:15.267Z] [VERBOSE] /merge:   - Test on Node.js 20.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:39:15.268Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 20.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:39:15.269Z] [VERBOSE] [2026-12-29T17:39:15.269Z] [VERBOSE] /merge:   - Test on Node.js 20.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:39:15.269Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:39:15.270Z] [VERBOSE] [2026-12-29T17:39:15.269Z] [VERBOSE] /merge:   - Test on Node.js 22.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:39:15.270Z] [INFO] [VERBOSE] /merge:   - Test on deno (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:39:15.271Z] [VERBOSE] [2026-12-29T17:39:15.270Z] [VERBOSE] /merge:   - Test on deno (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:39:15.271Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:39:15.271Z] [VERBOSE] [2026-12-29T17:39:15.271Z] [VERBOSE] /merge:   - Test on Node.js 24.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:39:15.271Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:39:15.272Z] [VERBOSE] [2026-12-29T17:39:15.272Z] [VERBOSE] /merge:   - Test on Node.js 24.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:39:15.272Z] [INFO] [VERBOSE] /merge:   - Test on bun (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:39:15.273Z] [VERBOSE] [2026-12-29T17:39:15.273Z] [VERBOSE] /merge:   - Test on bun (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:39:15.273Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:39:15.274Z] [VERBOSE] [2026-12-29T17:39:15.274Z] [VERBOSE] /merge:   - Test on Node.js 22.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:39:15.274Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:39:15.274Z] [VERBOSE] [2026-12-29T17:39:15.274Z] [VERBOSE] /merge:   - Test on Node.js 22.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:39:15.275Z] [INFO] [VERBOSE] /merge:   - Test on bun (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:39:15.276Z] [VERBOSE] [2026-12-29T17:39:15.275Z] [VERBOSE] /merge:   - Test on bun (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:39:15.276Z] [INFO] [VERBOSE] /merge:   - Test on deno (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:39:15.276Z] [VERBOSE] [2026-12-29T17:39:15.276Z] [VERBOSE] /merge:   - Test on deno (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:39:16.532Z] [VERBOSE] [VERBOSE] /merge: PR #94 mergeable: true, state: UNSTABLE, isDraft: false
+[2026-12-29T17:39:16.536Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":11,"blocker":"ci_pending","blockerLabel":"CI","detail":"CI/CD checks are still running or queued","since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:39:16.535Z"}
+[2026-12-29T17:39:48.061Z] [INFO]   ⏳ Waiting for CI:         CI/CD checks are still running or queued
+[2026-12-29T17:39:48.064Z] [INFO]                            Test on Node.js 24.x (windows-2025) [in_progress] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483142
+[2026-12-29T17:39:48.068Z] [INFO]                            Test on Node.js 20.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:39:48.069Z] [INFO]                            Test on Node.js 20.x (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:39:48.071Z] [INFO]                            Test on Node.js 22.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:39:48.074Z] [INFO]                            Test on deno (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:39:48.076Z] [INFO]                            Test on Node.js 24.x (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:39:48.078Z] [INFO]                            Test on Node.js 24.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:39:48.079Z] [INFO]                            Test on bun (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:39:48.082Z] [INFO]                            Test on Node.js 22.x (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:39:48.084Z] [INFO]                            Test on Node.js 22.x (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:39:48.094Z] [INFO]                            Test on bun (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:39:48.097Z] [INFO]                            Test on deno (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:39:48.098Z] [INFO]   ⏱️ Next check in:          120 seconds...
+[2026-12-29T17:39:48.100Z] [INFO] 
+[2026-12-29T17:41:48.222Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":12,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:41:48.204Z"}
+[2026-12-29T17:41:54.270Z] [INFO] 🔍 Check #12:                2026-12-29T17:41:48.204Z
+[2026-12-29T17:41:58.006Z] [VERBOSE] [VERBOSE] /merge: PR #94 detailed CI status: pending
+[2026-12-29T17:41:58.020Z] [VERBOSE] [VERBOSE] /merge:   Total: 19, Passed: 8, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 3, Queued: 8
+[2026-12-29T17:41:58.025Z] [INFO] [VERBOSE] /merge: 11 check-run(s) still running/queued on PR #94 HEAD https://github.com/link-foundation/use-m/pull/94/commits/a4df0bfde69a96cfcaed776ffe78e5d058e020f3:
+[2026-12-29T17:41:58.025Z] [VERBOSE] [2026-12-29T17:41:58.025Z] [VERBOSE] /merge: 11 check-run(s) still running/queued on PR #94 HEAD https://github.com/link-foundation/use-m/pull/94/commits/a4df0bfde69a96cfcaed776ffe78e5d058e020f3:
+[2026-12-29T17:41:58.027Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 20.x (windows-2025): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:41:58.027Z] [VERBOSE] [2026-12-29T17:41:58.027Z] [VERBOSE] /merge:   - Test on Node.js 20.x (windows-2025): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:41:58.028Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (ubuntu-24.04): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:41:58.028Z] [VERBOSE] [2026-12-29T17:41:58.028Z] [VERBOSE] /merge:   - Test on Node.js 22.x (ubuntu-24.04): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:41:58.029Z] [INFO] [VERBOSE] /merge:   - Test on bun (macos-26-intel): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:41:58.030Z] [VERBOSE] [2026-12-29T17:41:58.029Z] [VERBOSE] /merge:   - Test on bun (macos-26-intel): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:41:58.030Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 20.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:41:58.030Z] [VERBOSE] [2026-12-29T17:41:58.030Z] [VERBOSE] /merge:   - Test on Node.js 20.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:41:58.031Z] [INFO] [VERBOSE] /merge:   - Test on deno (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:41:58.031Z] [VERBOSE] [2026-12-29T17:41:58.031Z] [VERBOSE] /merge:   - Test on deno (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:41:58.032Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:41:58.032Z] [VERBOSE] [2026-12-29T17:41:58.032Z] [VERBOSE] /merge:   - Test on Node.js 24.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:41:58.032Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:41:58.033Z] [VERBOSE] [2026-12-29T17:41:58.032Z] [VERBOSE] /merge:   - Test on Node.js 24.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:41:58.033Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:41:58.033Z] [VERBOSE] [2026-12-29T17:41:58.033Z] [VERBOSE] /merge:   - Test on Node.js 22.x (windows-2025): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:41:58.034Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:41:58.034Z] [VERBOSE] [2026-12-29T17:41:58.034Z] [VERBOSE] /merge:   - Test on Node.js 22.x (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:41:58.035Z] [INFO] [VERBOSE] /merge:   - Test on bun (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:41:58.035Z] [VERBOSE] [2026-12-29T17:41:58.035Z] [VERBOSE] /merge:   - Test on bun (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:41:58.035Z] [INFO] [VERBOSE] /merge:   - Test on deno (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:41:58.036Z] [VERBOSE] [2026-12-29T17:41:58.036Z] [VERBOSE] /merge:   - Test on deno (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:41:59.270Z] [VERBOSE] [VERBOSE] /merge: PR #94 mergeable: true, state: UNSTABLE, isDraft: false
+[2026-12-29T17:41:59.272Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":12,"blocker":"ci_pending","blockerLabel":"CI","detail":"CI/CD checks are still running or queued","since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:41:59.270Z"}
+[2026-12-29T17:42:27.721Z] [INFO]   ⏳ Waiting for CI:         CI/CD checks are still running or queued
+[2026-12-29T17:42:27.724Z] [INFO]                            Test on Node.js 20.x (windows-2025) [in_progress] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483206
+[2026-12-29T17:42:27.725Z] [INFO]                            Test on Node.js 22.x (ubuntu-24.04) [in_progress] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483198
+[2026-12-29T17:42:27.726Z] [INFO]                            Test on bun (macos-26-intel) [in_progress] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483149
+[2026-12-29T17:42:27.727Z] [INFO]                            Test on Node.js 20.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:42:27.728Z] [INFO]                            Test on deno (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:42:27.729Z] [INFO]                            Test on Node.js 24.x (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:42:27.729Z] [INFO]                            Test on Node.js 24.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:42:27.730Z] [INFO]                            Test on Node.js 22.x (windows-2025) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:42:27.731Z] [INFO]                            Test on Node.js 22.x (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:42:27.731Z] [INFO]                            Test on bun (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483054
+[2026-12-29T17:42:27.732Z] [INFO]                            Test on deno (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483033
+[2026-12-29T17:42:27.733Z] [INFO]   ⏱️ Next check in:          120 seconds...
+[2026-12-29T17:42:27.733Z] [INFO] 
+[2026-12-29T17:44:27.860Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":13,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:44:27.840Z"}
+[2026-12-29T17:44:36.854Z] [INFO] 🔍 Check #13:                2026-12-29T17:44:27.839Z
+[2026-12-29T17:44:40.872Z] [VERBOSE] [VERBOSE] /merge: PR #94 detailed CI status: pending
+[2026-12-29T17:44:40.895Z] [VERBOSE] [VERBOSE] /merge:   Total: 19, Passed: 13, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 4, Queued: 2
+[2026-12-29T17:44:40.899Z] [INFO] [VERBOSE] /merge: 6 check-run(s) still running/queued on PR #94 HEAD https://github.com/link-foundation/use-m/pull/94/commits/a4df0bfde69a96cfcaed776ffe78e5d058e020f3:
+[2026-12-29T17:44:40.900Z] [VERBOSE] [2026-12-29T17:44:40.900Z] [VERBOSE] /merge: 6 check-run(s) still running/queued on PR #94 HEAD https://github.com/link-foundation/use-m/pull/94/commits/a4df0bfde69a96cfcaed776ffe78e5d058e020f3:
+[2026-12-29T17:44:40.901Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (macos-26-intel): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:44:40.902Z] [VERBOSE] [2026-12-29T17:44:40.902Z] [VERBOSE] /merge:   - Test on Node.js 24.x (macos-26-intel): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:44:40.902Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 24.x (ubuntu-24.04): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:44:40.903Z] [VERBOSE] [2026-12-29T17:44:40.903Z] [VERBOSE] /merge:   - Test on Node.js 24.x (ubuntu-24.04): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:44:40.904Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (windows-2025): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:44:40.905Z] [VERBOSE] [2026-12-29T17:44:40.904Z] [VERBOSE] /merge:   - Test on Node.js 22.x (windows-2025): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:44:40.906Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 22.x (macos-26-intel): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:44:40.906Z] [VERBOSE] [2026-12-29T17:44:40.906Z] [VERBOSE] /merge:   - Test on Node.js 22.x (macos-26-intel): in_progress (currently executing) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:44:40.907Z] [INFO] [VERBOSE] /merge:   - Test on Node.js 20.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:44:40.907Z] [VERBOSE] [2026-12-29T17:44:40.907Z] [VERBOSE] /merge:   - Test on Node.js 20.x (ubuntu-24.04): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:44:40.908Z] [INFO] [VERBOSE] /merge:   - Test on deno (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:44:40.908Z] [VERBOSE] [2026-12-29T17:44:40.908Z] [VERBOSE] /merge:   - Test on deno (macos-26-intel): queued (waiting for a runner) — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:44:42.229Z] [VERBOSE] [VERBOSE] /merge: PR #94 mergeable: true, state: UNSTABLE, isDraft: false
+[2026-12-29T17:44:42.233Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":13,"blocker":"ci_pending","blockerLabel":"CI","detail":"CI/CD checks are still running or queued","since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:44:42.231Z"}
+[2026-12-29T17:46:07.627Z] [STDERR] [VERBOSE] $gh (gh pr diff) attempt=1 unexpected EOF
+[2026-12-29T17:46:07.651Z] [STDERR] ⚠️ $gh (gh pr diff): transient network error (attempt 1, network budget 86328s left), retrying in 2s... [transient=yes category=network pattern="unexpected eof"]
+[2026-12-29T17:47:27.198Z] [STDERR] [VERBOSE] $gh (gh pr diff) attempt=2 unexpected EOF
+[2026-12-29T17:47:27.203Z] [STDERR] ⚠️ $gh (gh pr diff): transient network error (attempt 2, network budget 86248s left), retrying in 4s... [transient=yes category=network pattern="unexpected eof"]
+[2026-12-29T17:48:47.700Z] [STDERR] [VERBOSE] $gh (gh pr diff) attempt=3 unexpected EOF
+[2026-12-29T17:48:47.704Z] [STDERR] ⚠️ $gh (gh pr diff): transient network error (attempt 3, network budget 86168s left), retrying in 8s... [transient=yes category=network pattern="unexpected eof"]
+[2026-12-29T17:50:16.990Z] [STDERR] [VERBOSE] $gh (gh pr diff) attempt=4 unexpected EOF
+[2026-12-29T17:50:16.993Z] [STDERR] ⚠️ $gh (gh pr diff): transient network error (attempt 4, network budget 86079s left), retrying in 16s... [transient=yes category=network pattern="unexpected eof"]
+[2026-12-29T17:51:39.425Z] [STDERR] [VERBOSE] $gh (gh pr diff) attempt=5 unexpected EOF
+[2026-12-29T17:51:39.428Z] [STDERR] ⚠️ $gh (gh pr diff): transient network error (attempt 5, network budget 85996s left), retrying in 32s... [transient=yes category=network pattern="unexpected eof"]
+[2026-12-29T17:53:14.748Z] [STDERR] [VERBOSE] $gh (gh pr diff) attempt=6 unexpected EOF
+[2026-12-29T17:53:14.751Z] [STDERR] ⚠️ $gh (gh pr diff): transient network error (attempt 6, network budget 85901s left), retrying in 64s... [transient=yes category=network pattern="unexpected eof"]
+[2026-12-29T17:54:14.822Z] [STDERR] ⏳ Rate-limit wait: 0 min remaining...
+[2026-12-29T17:54:39.607Z] [INFO]   ⏳ Waiting for CI:         CI/CD checks are still running or queued
+[2026-12-29T17:54:39.611Z] [INFO]                            Test on Node.js 24.x (macos-26-intel) [in_progress] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483163
+[2026-12-29T17:54:39.615Z] [INFO]                            Test on Node.js 24.x (ubuntu-24.04) [in_progress] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483156
+[2026-12-29T17:54:39.617Z] [INFO]                            Test on Node.js 22.x (windows-2025) [in_progress] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483148
+[2026-12-29T17:54:39.619Z] [INFO]                            Test on Node.js 22.x (macos-26-intel) [in_progress] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483108
+[2026-12-29T17:54:39.620Z] [INFO]                            Test on Node.js 20.x (ubuntu-24.04) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483440
+[2026-12-29T17:54:39.622Z] [INFO]                            Test on deno (macos-26-intel) [queued] — https://github.com/link-foundation/use-m/actions/runs/52573753322/job/162675483176
+[2026-12-29T17:54:39.626Z] [INFO]   ⏱️ Next check in:          120 seconds...
+[2026-12-29T17:54:39.630Z] [INFO] 
+[2026-12-29T17:56:39.465Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":14,"blocker":"checking","blockerLabel":"the next GitHub check","detail":null,"since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:56:39.449Z"}
+[2026-12-29T17:56:46.869Z] [INFO] 🔍 Check #14:                2026-12-29T17:56:39.448Z
+[2026-12-29T17:56:50.866Z] [VERBOSE] [VERBOSE] /merge: PR #94 detailed CI status: success
+[2026-12-29T17:56:50.883Z] [VERBOSE] [VERBOSE] /merge:   Total: 21, Passed: 21, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 0, Queued: 0
+[2026-12-29T17:56:52.110Z] [VERBOSE] [VERBOSE] /merge: Found 1 workflow run(s) for https://github.com/link-foundation/use-m/commit/a4df0bfde69a96cfcaed776ffe78e5d058e020f3
+[2026-12-29T17:56:52.112Z] [VERBOSE] [VERBOSE] /merge:   - CI/CD [completed/success]: https://github.com/link-foundation/use-m/actions/runs/52573753322
+[2026-12-29T17:56:53.395Z] [VERBOSE] [VERBOSE] /merge: PR #94 mergeable: true, state: CLEAN, isDraft: false
+[2026-12-29T17:56:53.397Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"watch","check":14,"blocker":"none","blockerLabel":"nothing (no merge blockers)","detail":null,"since":"2026-12-29T16:38:49.228Z","deadline":"2026-12-30T16:38:49.228Z","at":"2026-12-29T17:56:53.396Z"}
+[2026-12-29T17:57:21.105Z] [INFO]   🔍 Multi-mechanism CI consensus check: Waiting 10s then verifying...
+[2026-12-29T17:57:34.789Z] [VERBOSE] [VERBOSE] /merge: PR #94 detailed CI status: success
+[2026-12-29T17:57:34.805Z] [VERBOSE] [VERBOSE] /merge:   Total: 21, Passed: 21, Failed: 0, Approval required: 0, Cancelled: 0, Stale: 0, Pending: 0, Queued: 0
+[2026-12-29T17:57:36.064Z] [VERBOSE] [VERBOSE] /merge: Found 1 workflow run(s) for https://github.com/link-foundation/use-m/commit/a4df0bfde69a96cfcaed776ffe78e5d058e020f3
+[2026-12-29T17:57:36.066Z] [VERBOSE] [VERBOSE] /merge:   - CI/CD [completed/success]: https://github.com/link-foundation/use-m/actions/runs/52573753322
+[2026-12-29T17:57:36.073Z] [VERBOSE] [VERBOSE] consensus: CheckRuns=true(success), WorkflowRuns=true(1), AllCommits=skip, RepoActions=skip → AGREE
+[2026-12-29T17:57:36.075Z] [INFO]   ✅ All CI mechanisms agree: CheckRuns=success, WorkflowRuns=complete(1), RepoActions=skipped
+[2026-12-29T17:57:36.076Z] [INFO] ✅ PR IS MERGEABLE!          
+[2026-12-29T17:57:39.058Z] [INFO] 🔗 Ensuring PR #94 links issue #93 before merging...
+[2026-12-29T17:57:49.833Z] [INFO] Issue links verified for 1 issue(s) on PR #94
+[2026-12-29T17:57:49.840Z] [INFO] Requirements report check skipped: it is experimental and off by default (--requirements-report or HIVE_MIND_REQUIREMENTS_REPORT=true enables it)
+[2026-12-29T17:57:49.844Z] [INFO] 🔀 Auto-merging PR...        
+[2026-12-29T17:57:55.967Z] [STDOUT] Issue links verified for 1 issue(s) on PR #94
+[2026-12-29T17:57:55.970Z] [STDOUT] Requirements report check skipped: it is experimental and off by default (--requirements-report or HIVE_MIND_REQUIREMENTS_REPORT=true enables it)
+[2026-12-29T17:58:05.144Z] [STDOUT] 🔒 Closed by GitHub: link-foundation/use-m#93
+[2026-12-29T17:58:05.144Z] [VERBOSE] [VERBOSE] /merge: Successfully merged PR #94
+[2026-12-29T17:58:05.148Z] [INFO] 🎉 PR MERGED SUCCESSFULLY!   
+[2026-12-29T17:58:05.150Z] [INFO]    Pull request:           #94 has been auto-merged
+[2026-12-29T17:58:05.152Z] [INFO]    Linked issues:          🔒 Closed by GitHub: link-foundation/use-m#93
+[2026-12-29T17:58:06.907Z] [STDOUT] [HIVE-MIND SOLVE] {"phase":"finished","decision":"success","reason":"auto-merged","check":14,"since":"2026-12-29T16:38:49.228Z","at":"2026-12-29T17:58:06.906Z"}
+[2026-12-29T17:58:06.908Z] [INFO] 
+[2026-12-29T17:58:06.909Z] [INFO] 📊 Updated session data from auto-restart-until-mergeable mode:
+[2026-12-29T17:58:06.912Z] [INFO]    Session ID: 01a2c2b8-480d-7281-9bcb-f5fd25f7863c
+[2026-12-29T17:58:06.919Z] [INFO] 
+[2026-12-29T17:58:06.919Z] [INFO] 📁 Keeping directory (auto-cleanup is off by default for public repositories): /tmp/gh-issue-solver-1798559338234
+[2026-12-29T17:58:07.010Z] [INFO] 
+[2026-12-29T17:58:07.010Z] [INFO] 📁 Complete log file: /home/box/solve-2026-12-29T15-48-05-364Z.log
+[2026-12-29T17:58:07.011Z] [INFO] 
+[2026-12-29T17:58:07.011Z] [INFO] 🔍 Active Node.js handles at exit (2 handles, 1 requests):
+[2026-12-29T17:58:07.012Z] [INFO]    Handle: Socket (fd=2)
+[2026-12-29T17:58:07.013Z] [INFO]    Handle: Socket (fd=1)
+[2026-12-29T17:58:07.014Z] [INFO]    Request: FSReqPromise
+[2026-12-29T17:58:07.019Z] [INFO] 📈 Resource usage (solve exit 0):
+[2026-12-29T17:58:07.019Z] [INFO]    CPU load: 0.59 0.60 0.65 (12 CPUs)
+[2026-12-29T17:58:07.019Z] [INFO]    Memory: 5.2 GB available / 7.7 GB total (2.6 GB used)
+[2026-12-29T17:58:07.019Z] [INFO]    Process RSS: 208 MB, V8 heap: 66 MB used of 1.0 GB limit (6.4%)
+[2026-12-29T17:58:07.019Z] [INFO]    Disk (/): 366.8 GB available / 452.1 GB total (13.8% used)
+[2026-12-29T17:58:07.019Z] [INFO]    Container memory (cgroup v2): 1.1 GB used of 1.9 GB limit, peak 1.5 GB; processes killed by the OOM killer so far: 0
+[2026-12-29T17:58:07.019Z] [INFO] 📈 [RESOURCES] phase=solve_exit ts=2026-12-29T17%3A58%3A07.015Z load1=0.59 load5=0.6 load15=0.65 cpuCount=12 memTotalBytes=8319238144 memAvailableBytes=5557522432 memUsedBytes=2761715712 processRssBytes=217878528 processHeapUsedBytes=69688184 processHeapTotalBytes=74100736 processExternalBytes=6169340 processHeapLimitBytes=1090256896 processHeapUsedPercent=6.391904903851212 diskPath=%2F diskTotalBytes=485473984512 diskAvailableBytes=393832206336 diskUsedBytes=66905821184 diskUsedPercent=13.781546142220977 mem=5.2%20GB%20available%20%2F%207.7%20GB%20total heap=66%20MB%20used%20of%201.0%20GB%20limit%20(6.4%25) disk=366.8%20GB%20available%20%2F%20452.1%20GB%20total cgroupVersion=2 cgroupMemLimitBytes=2079809536 cgroupMemCurrentBytes=1194254336 cgroupMemPeakBytes=1610956800 cgroupOomEvents=0 cgroupOomKills=0
+[2026-12-29T17:58:07.023Z] [INFO] 
+[2026-12-29T17:58:07.024Z] [INFO] ✅ Process completed
+[2026-12-29T17:58:07.025Z] [INFO] 📁 Full log file: /home/box/solve-2026-12-29T15-48-05-364Z.log
+[2026-12-29T17:58:07.027Z] [INFO] 🔍 Development log finalize: issue #93, PR #94, branch issue-93-ccdeb7558d23, session 01a2c2b8-480d-7281-9bcb-f5fd25f7863c, log slice from byte 1260548
