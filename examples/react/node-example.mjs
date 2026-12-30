@@ -1,32 +1,17 @@
-#!/usr/bin/env node
+import { makeUse } from '../../use.mjs'
 
-// Node.js React.js example using use-m
-// This example shows how to use React.js built-in modules with use-m in Node.js
-import { use } from '../../use.mjs';
+const use = await makeUse({ packages: { react: '18.3.1', 'react-dom': '18.3.1' } })
+const [React, { jsx }, { renderToString }] = await Promise.all([
+  use('react'), use('react/jsx-runtime'), use('react-dom/server'),
+])
 
-async function main() {
-  try {
-    // Import React using built-in module support
-    const React = await use('react');
-    const ReactDOMServer = await use('react-dom/server');
-    
-    // Create a simple React component
-    const MyComponent = React.createElement('div', null, 
-      React.createElement('h1', null, 'Hello from React with use-m!'),
-      React.createElement('p', null, 'This React component was loaded using use-m built-in module support.')
-    );
-    
-    // Render to string (server-side rendering)
-    const html = ReactDOMServer.renderToString(MyComponent);
-    console.log('Rendered React component:');
-    console.log(html);
-    
-    console.log('\nReact version:', React.version);
-  } catch (error) {
-    console.error('Error:', error.message);
-    console.log('\nTo run this example, install React:');
-    console.log('npm install react react-dom');
-  }
+const Greeting = React.createContext('missing')
+function App() {
+  const greeting = React.useContext(Greeting)
+  return jsx('h1', { children: greeting })
 }
 
-main().catch(console.error);
+console.log(renderToString(jsx(Greeting.Provider, {
+  value: 'Hello from React with use-m!',
+  children: jsx(App, {}),
+})))

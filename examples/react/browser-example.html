@@ -1,76 +1,34 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <title>React.js with use-m - Browser Example</title>
-</head>
-<body>
-  <div id="root"></div>
-  
-  <script>
-    // Browser React.js example using use-m
-    fetch('https://unpkg.com/use-m/use.js')
-      .then(async useJs => {
-        const { use } = eval(await useJs.text());
-        
-        try {
-          // Import React and ReactDOM using built-in module support
-          const React = await use('react');
-          const ReactDOM = await use('react-dom');
-          
-          // Create a simple React component
-          const MyComponent = React.createElement('div', { style: { padding: '20px', fontFamily: 'Arial' } },
-            React.createElement('h1', { style: { color: '#0066cc' } }, 'Hello from React with use-m!'),
-            React.createElement('p', null, 'This React component was loaded in the browser using use-m built-in module support.'),
-            React.createElement('p', null, `React version: ${React.version}`),
-            React.createElement('button', 
-              { 
-                onClick: () => alert('React with use-m is working!'),
-                style: { 
-                  padding: '10px 20px', 
-                  backgroundColor: '#0066cc', 
-                  color: 'white', 
-                  border: 'none', 
-                  borderRadius: '4px',
-                  cursor: 'pointer'
-                }
-              }, 
-              'Click me!'
-            )
-          );
-          
-          // Render to DOM
-          const root = document.getElementById('root');
-          if (ReactDOM.createRoot) {
-            // React 18+
-            const reactRoot = ReactDOM.createRoot(root);
-            reactRoot.render(MyComponent);
-          } else {
-            // React 17 and below
-            ReactDOM.render(MyComponent, root);
-          }
-          
-          console.log('React with use-m loaded successfully!');
-          console.log('React version:', React.version);
-        } catch (error) {
-          console.error('Error loading React:', error);
-          document.getElementById('root').innerHTML = `
-            <div style="padding: 20px; color: red; font-family: Arial;">
-              <h2>Error loading React</h2>
-              <p>${error.message}</p>
-              <p>This example demonstrates how use-m can load React.js modules in the browser.</p>
-            </div>
-          `;
-        }
-      })
-      .catch(error => {
-        console.error('Error loading use-m:', error);
-        document.getElementById('root').innerHTML = `
-          <div style="padding: 20px; color: red; font-family: Arial;">
-            <h2>Error loading use-m</h2>
-            <p>${error.message}</p>
-          </div>
-        `;
-      });
-  </script>
-</body>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>React counter with use-m</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font: 1.1rem system-ui; padding: 2rem; color: #14365d; }
+  button { font: inherit; padding: .6rem 1rem; border: none; border-radius: .5rem; background: #14365d; color: white; cursor: pointer; }
+</style>
+<main id="root">Loading React…</main>
+<script type="module">
+  import { makeUse } from '../../use.mjs'
+
+  const root = document.getElementById('root')
+  try {
+    // Ask esm.sh to resolve the renderer's peer to the same module URL.
+    const use = await makeUse({ specifierResolver: 'esm' })
+    const [React, { createRoot }] = await Promise.all([
+      use('react@18.3.1'), use('react-dom@18.3.1/client?deps=react%4018.3.1'),
+    ])
+    function Counter() {
+      const [count, setCount] = React.useState(0)
+      return React.createElement('button', { onClick: () => setCount(n => n + 1) }, `Clicks: ${count}`)
+    }
+    createRoot(root).render(React.createElement('section', null,
+      React.createElement('h1', null, 'React with use-m'),
+      React.createElement(Counter),
+    ))
+  } catch (error) {
+    root.textContent = error.message
+  }
+</script>
 </html>

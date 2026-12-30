@@ -1,6 +1,30 @@
 // Source fragment: built-in, npm, Bun, Deno, and CDN resolvers.
 // Generated bundles concatenate this file; do not import it directly.
 
+const createResolverDebug = (options, baseNpmEnv) => {
+  const debugSetting = options?.debug ?? baseNpmEnv.USE_M_DEBUG;
+  const debugLevel = debugSetting === true || debugSetting === 'true'
+    ? 1
+    : debugSetting === 'verbose'
+      ? 2
+      : Number.isFinite(Number(debugSetting))
+        ? Math.max(0, Math.min(2, Number(debugSetting)))
+        : 0;
+  const debugLogger = typeof options?.debugLogger === 'function'
+    ? options.debugLogger
+    : console.error;
+  return (level, message) => {
+    if (debugLevel < level) return;
+    try {
+      debugLogger(`[use-m] ${message}`);
+    } catch {
+      // Diagnostics must never change resolver behavior.
+    }
+  };
+};
+
+const contextModules = Symbol('contextModules')
+
 const resolvers = {
   builtin: async (moduleSpecifier, pathResolver) => {
     const { packageName, modulePath } = parseModuleSpecifier(moduleSpecifier);
@@ -162,25 +186,7 @@ const resolvers = {
         ? globalThis.fetch.bind(globalThis)
         : null;
 
-    const debugSetting = options?.debug ?? baseNpmEnv.USE_M_DEBUG;
-    const debugLevel = debugSetting === true || debugSetting === 'true'
-      ? 1
-      : debugSetting === 'verbose'
-        ? 2
-        : Number.isFinite(Number(debugSetting))
-          ? Math.max(0, Math.min(2, Number(debugSetting)))
-          : 0;
-    const debugLogger = typeof options?.debugLogger === 'function'
-      ? options.debugLogger
-      : console.error;
-    const debug = (level, message) => {
-      if (debugLevel < level) return;
-      try {
-        debugLogger(`[use-m] ${message}`);
-      } catch {
-        // Diagnostics must never change resolver behavior.
-      }
-    };
+    const debug = createResolverDebug(options, baseNpmEnv);
 
     const sleep = (milliseconds) => new Promise(resolve => setTimeout(resolve, milliseconds));
 
@@ -1170,6 +1176,7 @@ const resolvers = {
       warningLogger: options?.warningLogger,
     });
 
+    if (options?.[contextModules]) return resolvePackageModule(path.join(options[contextModules], packageName))
     let packagePath = await ensurePackageInstalled(
       { packageName, version },
       { repair: Boolean(options?.repair) }
@@ -1317,7 +1324,9 @@ const resolvers = {
     };
 
     const { packageName, version, modulePath } = parseModuleSpecifier(moduleSpecifier);
-    const packagePath = await ensurePackageInstalled({ packageName, version });
+    const packagePath = options?.[contextModules]
+      ? path.join(options[contextModules], packageName)
+      : await ensurePackageInstalled({ packageName, version });
     return resolveInstalledPackageModule({
       moduleSpecifier,
       modulePath,

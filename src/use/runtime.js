@@ -312,12 +312,16 @@ const makeUse = async (options) => {
     if (isBrowserRuntime || (protocol && (protocol === 'http:' || protocol === 'https:'))) {
       resolverChain = networkResolverChain;
     } else if (isDenoRuntime) {
-      resolverChain = denoResolverChain;
+      resolverChain = options?.packages === undefined ? denoResolverChain : ['denoNpm'];
     } else if (isBunRuntime) {
       resolverChain = ['bun'];
     } else {
       resolverChain = ['npm'];
     }
+  }
+  const packageContext = options?.packages === undefined ? undefined : createPackageContext(options.packages)
+  if (packageContext && (resolverChain.length !== 1 || !['npm', 'bun', 'denoNpm'].includes(resolverChain[0]))) {
+    throw new Error('A shared package context requires the npm, bun or denoNpm resolver.')
   }
   let pathResolver = options?.pathResolver;
   if (!pathResolver) {
@@ -396,6 +400,16 @@ const makeUse = async (options) => {
     if (resolverChain.length === 1) {
       const resolver = resolverChain[0];
       const resolverFunction = toResolverFunction(resolver);
+      const pinned = packageContext && getContextSpecifier(packageContext, moduleSpecifier)
+      if (pinned) {
+        // Deno manages its own npm graph. Local managers need a single
+        // node_modules tree instead of independent global aliases.
+        const settings = resolver === 'denoNpm' ? resolverOptions : {
+          ...resolverOptions,
+          [contextModules]: await installPackageContext(packageContext, resolver, resolverOptions),
+        }
+        return loadResolvedModule(await resolverFunction(pinned, pathResolver, settings))
+      }
       const modulePath = await resolverFunction(moduleSpecifier, pathResolver, resolverOptions);
       try {
         return await loadResolvedModule(modulePath);
