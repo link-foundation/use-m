@@ -398,6 +398,31 @@ Each loaded copy of use-m tracks up to 256 entries for built-ins, import namespa
 
 Named resolver chains can use the package path cache. Custom resolver functions, injected importers, and per-call options bypass it. Run `node examples/cache-demo.mjs` from the repository root to compare the first and repeated calls for the same package.
 
+### Sharing peer dependencies
+
+React hooks need the application and its renderer to use the same React instance. Loading packages as independent global aliases can give the renderer its own copy, even if you request matching versions. Use `makeUse({ packages })` for packages that need to share peers.
+
+```js
+import { makeUse } from 'use-m'
+
+const use = await makeUse({ packages: { react: '18.3.1', ink: '5.2.1' } })
+const React = await use('react')
+const { render, Text } = await use('ink')
+
+function App() {
+  const [message] = React.useState('Hello from Ink')
+  return React.createElement(Text, null, message)
+}
+render(React.createElement(App)).unmount()
+```
+
+- Map package names, including scoped names, to compatible exact versions. Subpaths such as `react/jsx-runtime` use the same pin. An explicit conflicting version throws. Built-ins and relative files still resolve first. Unlisted packages use the selected resolver independently.
+- On Node.js and Bun, the first request for a listed package installs the group in a private project under `$XDG_CACHE_HOME/use-m/contexts` (default `~/.cache/use-m/contexts`). Matching groups reuse the installed tree. No changes are made to your project manifest or global aliases. As with any package installation, use packages you trust. Set `USE_M_DEBUG=1` to trace installs or `2` to see cache hits too.
+- On Deno, a configured group selects the native `denoNpm` resolver. It pins direct imports to `npm:` URLs. Deno manages the dependency graph. Load the shared peer first.
+- In a browser, use the [esm.sh example](examples/react/browser-example.html) to pin the renderer's peer to the same module URL. The `packages` option requires a package manager resolver.
+
+See [React server rendering and browser setup](examples/react/) and [Ink terminal examples](examples/ink/).
+
 ### Module shapes and package subpaths
 
 When a package exports a function or class as its default alongside named exports, `use()` returns a callable view of the module. `.default` gives the original export, and named bindings stay available on the same result. Named exports take precedence when the default function has a property with the same name. `typeof` reports `'function'`, and object spread includes the module's enumerable exports. Here is a Node.js example.

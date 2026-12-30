@@ -11,6 +11,7 @@ export const USE_SOURCE_FRAGMENTS = [
   'src/use/core.js',
   'src/use/engines.js',
   'src/use/bin-links.js',
+  'src/use/package-context.js',
   'src/use/resolvers.js',
   'src/use/coordination.js',
   'src/use/runtime.js',
