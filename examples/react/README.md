@@ -1,54 +1,5 @@
-# React.js Examples with use-m
+# React with use-m
 
-This directory contains examples showing how to use React.js with use-m's built-in module support.
+Run `node examples/react/node-example.mjs` from the repository root. It loads the JSX runtime, React and React DOM's server renderer from [one package context](../../README.md#sharing-peer-dependencies). The rendered heading gets its text from a context provider.
 
-## Examples
-
-### Node.js Example (`node-example.mjs`)
-
-Demonstrates server-side React.js usage with use-m:
-
-```bash
-# Install dependencies first
-npm install react react-dom
-
-# Run the example
-node node-example.mjs
-```
-
-This example shows:
-- Loading React using use-m's built-in `react` module
-- Server-side rendering with ReactDOMServer
-- Error handling for missing dependencies
-
-### Browser Example (`browser-example.html`)
-
-Demonstrates client-side React.js usage with use-m:
-
-```bash
-# Open in browser
-open browser-example.html
-# or serve with a local server
-python -m http.server 8000
-```
-
-This example shows:
-- Loading React in the browser using use-m's built-in modules
-- Creating and rendering React components
-- Fallback to CDN if React globals aren't available
-- Interactive React components with event handlers
-
-## Features Demonstrated
-
-- **Built-in Module Support**: Use `await use('react')` instead of installing dependencies
-- **Environment Detection**: Automatically works in both Node.js and browser
-- **Version Management**: Uses consistent React versions across environments
-- **Error Handling**: Graceful fallbacks when dependencies are missing
-- **CDN Fallback**: Browser examples automatically load from CDN
-
-## Use Cases
-
-- Rapid prototyping without setting up package.json
-- Educational examples and tutorials
-- Self-contained scripts that don't require dependency management
-- Cross-environment React applications
+For the browser example, serve the repository root with `python3 -m http.server 8000 --bind 127.0.0.1` and open [the counter](http://127.0.0.1:8000/examples/react/browser-example.html). The page imports the local use-m bundle and downloads React and React DOM from esm.sh. Click the button to exercise the state hook. The renderer URL pins React with esm.sh's `deps` parameter. The `%40` in the query encodes the dependency version separator.
