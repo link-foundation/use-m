@@ -183,13 +183,20 @@ console.log(`_.add(1, 2) = ${_.add(1, 2)}`);
 `loadUseM()` validates the HTTP status and the response body before evaluating it, retries each source, falls back across `unpkg` → `jsDelivr` → `esm.sh`, and — when every mirror fails — throws a clear error listing every attempt instead of a `SyntaxError`. It accepts options to customize the behavior:
 
 ```javascript
+const controller = new AbortController(); // call controller.abort() to cancel the load
 const { use } = await loadUseM({
   sources: ['https://unpkg.com/use-m/use.js', 'https://cdn.jsdelivr.net/npm/use-m/use.js'],
   maxAttemptsPerSource: 3,  // attempts per mirror before moving on
   retryDelayMs: 250,        // linear backoff between attempts
-  timeoutMs: 10000,         // time to receive response headers (0 disables)
+  timeoutMs: 10000,         // per-attempt timeout, headers and body included (0 disables)
+  totalTimeoutMs: 30000,    // deadline for every attempt, mirror and retry delay (0, the default, disables)
+  signal: controller.signal, // optional
 });
 ```
+
+`timeoutMs` covers the request through the last byte of the response. When an attempt times out, the loader can retry or move to the next mirror. Set `totalTimeoutMs` to limit the whole load, including backoff and asynchronous evaluation. Calling `controller.abort()` or reaching that deadline aborts the active fetch, ends any retry delay and prevents further attempts. Synchronous JavaScript runs to completion.
+
+The rejection lists the attempts made so far. On cancellation, `error.cause` is the caller's abort reason or a `TimeoutError` for the overall deadline. The summary masks URL credentials, query values and fragments. It reports recognized CDN status phrases and omits other response text and evaluation exceptions. Treat `error.errors` and `error.cause` as private because they preserve original errors. Avoid putting secrets in URL paths, custom fetch errors or abort reasons.
 
 **Option 2. Self-contained snippet.** This loader checks each mirror's response and tries each mirror once. You can paste it into a standalone script.
 
@@ -203,13 +210,14 @@ async function loadUse(sources = [
   const errors = [];
   for (const url of sources) {
     try {
-      const response = await fetch(url);
+      // The signal also bounds reading the body, not only waiting for the headers.
+      const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
       if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText || ''}`.trim());
       const source = await response.text();
       // Guard against CDN error bodies (HTML pages, "Internal Server Error", …)
       // that eval() would choke on. The real module is large and references `use`.
       if (source.length < 256 || source.trimStart().startsWith('<') || !source.includes('use')) {
-        throw new Error(`unexpected response body: "${source.slice(0, 80).replace(/\s+/g, ' ').trim()}"`);
+        throw new Error(`unexpected response body (${source.length} characters)`);
       }
       const exported = eval(source);
       if (!exported || typeof exported.use !== 'function') throw new Error('module did not export a `use` function');
@@ -297,10 +305,11 @@ The exported `loadWithFallback` function also works with your own sources. It tr
 ```javascript
 import { loadWithFallback } from 'use-m';
 
+const signal = AbortSignal.timeout(30000); // one deadline for every attempt
 const data = await loadWithFallback(
   ['https://primary.example/api', 'https://backup.example/api'],
   async (url) => {
-    const response = await fetch(url);
+    const response = await fetch(url, { signal });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
   },
@@ -309,9 +318,13 @@ const data = await loadWithFallback(
     retryDelayMs: 250,        // linear backoff between attempts (0 disables)
     label: 'fetch config from any endpoint',
     hint: 'Check your network connection and try again.',
+    signal,                   // no attempt or retry delay starts once it aborts
+    redact: (line) => line.replace(/key=[^&\s]+/g, 'key=***'), // rewrite each attempt line of the message
   },
 );
 ```
+
+When `signal` aborts, `loadWithFallback` ends any retry delay and skips the remaining attempts. Pass the same signal to the work inside `load` to interrupt an attempt in progress. The rejection then names why loading stopped (`stopped after 2 of 6 planned attempts because …`), lists the attempts made so far, and carries the abort reason as `cause`.
 
 A runnable, dependency-free demonstration lives in [`examples/load/shared-fallback-engine.mjs`](https://github.com/link-foundation/use-m/blob/main/examples/load/shared-fallback-engine.mjs).
 

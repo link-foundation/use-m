@@ -15,6 +15,7 @@
 
 import { loadUseM } from 'use-m/load';
 
-const { use } = await loadUseM();
+// Bound each download and the combined wait across all mirrors and retries.
+const { use } = await loadUseM({ timeoutMs: 10000, totalTimeoutMs: 30000 });
 const _ = await use('lodash@4.17.21');
 console.log(`_.add(1, 2) = ${_.add(1, 2)}`);

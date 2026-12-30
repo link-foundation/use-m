@@ -24,7 +24,9 @@ async function loadUse(sources = [
   const errors = [];
   for (const url of sources) {
     try {
-      const response = await fetch(url);
+      // The signal also bounds reading the body, not only waiting for the
+      // headers, so a mirror that stalls mid-body cannot hang the bootstrap.
+      const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
       if (!response.ok) {
         throw new Error(`HTTP ${response.status} ${response.statusText || ''}`.trim());
       }
@@ -32,8 +34,7 @@ async function loadUse(sources = [
       // Guard against CDN error bodies (HTML pages, "Internal Server Error", …)
       // that eval() would choke on. The real module is large and references `use`.
       if (source.length < 256 || source.trimStart().startsWith('<') || !source.includes('use')) {
-        const preview = source.slice(0, 80).replace(/\s+/g, ' ').trim();
-        throw new Error(`unexpected response body: "${preview}"`);
+        throw new Error(`unexpected response body (${source.length} characters)`);
       }
       const exported = eval(source);
       if (!exported || typeof exported.use !== 'function') {

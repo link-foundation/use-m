@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Keep the `loadUseM` attempt timeout active through the response body. Callers can cancel with `signal` or set `totalTimeoutMs` across retries, delays and mirrors. Resolves [#80](https://github.com/link-foundation/use-m/issues/80).
 - Recover confirmed hosted runner acquisition failures while keeping missing tests and release failures visible. Audit build dependencies and update the bundled semver parser to 7.8.6. Fixes [#93](https://github.com/link-foundation/use-m/issues/93).
 - Remove global executable links and Windows shims when deleting a failed npm alias. If a previous install left a dangling executable behind, use-m checks its ownership and retries installation after cleanup. Live executables from another alias of the same package keep their existing target. Resolves [#78](https://github.com/link-foundation/use-m/issues/78).
 - Keep `use-m` as the only publishable package: mark Bun fixtures and example projects private, and check repository manifests before publishing. Private fixtures remain installable in temporary test projects. Resolves [#88](https://github.com/link-foundation/use-m/issues/88).
