@@ -1,12 +1,13 @@
-import { describe, test, expect, beforeAll, afterAll } from '../test-adapter.mjs';
+import { browserDependency } from './browser-dependencies.mjs';
+import { describe, test, expect, beforeAll, afterAll } from '../src/test-adapter.mjs';
 
 // Skip browser tests in Deno environment
 const isDeno = typeof Deno !== 'undefined';
 
 let puppeteer, express;
 if (!isDeno) {
-  puppeteer = await import('puppeteer').then(m => m.default);
-  express = await import('express').then(m => m.default);
+  puppeteer = await browserDependency('puppeteer').then(m => m.default);
+  express = await browserDependency('express').then(m => m.default);
 }
 
 import { fileURLToPath } from 'node:url';
@@ -16,6 +17,13 @@ const moduleName = `[${import.meta.url.split('.').pop()} module]`;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
+
+function isExpectedBrowserConsoleError(text) {
+  return (
+    text.includes('Failed to load resource') ||
+    (text.includes('https://cdn.skypack.dev/URL') && text.includes('CORS policy'))
+  );
+}
 
 describe(`${moduleName} Relative path resolution in browser`, () => {
   // Skip all browser tests in Deno
@@ -61,7 +69,7 @@ describe(`${moduleName} Relative path resolution in browser`, () => {
       const type = msg.type();
       const text = msg.text();
       
-      if (type === 'error' && !text.includes('Failed to load resource')) {
+      if (type === 'error' && !isExpectedBrowserConsoleError(text)) {
         console.error('Browser console error:', text);
       }
     });
@@ -77,7 +85,7 @@ describe(`${moduleName} Relative path resolution in browser`, () => {
       () => window.testResults && typeof window.testResults.total === 'number',
       { timeout: 60000 }
     );
-  });
+  }, 120000);
 
   afterAll(async () => {
     if (browser) {
@@ -147,6 +155,18 @@ describe(`${moduleName} Relative path resolution in browser`, () => {
     
     expect(result).toBe(true);
   });
+
+  test(`${moduleName} the universal bundle supports callable defaults with named exports`, async () => {
+    const result = await page.evaluate(async () => {
+      const { use } = eval(await fetch('/use.js').then(response => response.text()))
+      const fixture = new URL('/tests/fixtures/module-shape/callable-namespace.mjs', location.href).href
+      const loaded = await use('callable-namespace-fixture', { specifierResolver: () => fixture })
+      const { default: original, $, name } = loaded
+      return [loaded('browser'), original('default'), $(), name]
+    })
+
+    expect(result).toEqual(['hello browser', 'hello default', 'named helper', 'named export'])
+  })
 
   test(`${moduleName} all relative path browser tests should pass`, async () => {
     const testResults = await page.evaluate(() => window.testResults);
