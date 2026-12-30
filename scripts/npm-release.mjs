@@ -9,6 +9,7 @@
 // in one tested place.
 //
 // Usage:
+//   node scripts/npm-release.mjs preflight
 //   node scripts/npm-release.mjs check-unpublished [--version <v>]
 //   node scripts/npm-release.mjs status   [--version <v>]
 //   node scripts/npm-release.mjs wait     [--version <v>] [--timeout-seconds 900] [--interval-seconds 15]
@@ -29,6 +30,38 @@ export const DEFAULT_TIMEOUT_SECONDS = 900
 export const DEFAULT_INTERVAL_SECONDS = 15
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+
+// Check the package mapping before the matrix. Never expose either token,
+// forward a credential through a redirect, or print registry response bodies.
+export async function checkTrustedPublisher({ name, env, fetchFn = fetch }) {
+  const { ACTIONS_ID_TOKEN_REQUEST_URL: url, ACTIONS_ID_TOKEN_REQUEST_TOKEN: token } = env
+  if (!url || !token) throw new Error('Grant id-token: write to the release preflight job')
+
+  async function requestToken(endpoint, method, bearer, field, service) {
+    const response = await fetchFn(endpoint, {
+      method,
+      redirect: 'error',
+      headers: { authorization: `Bearer ${bearer}` },
+      signal: AbortSignal.timeout(15000)
+    }).catch(() => null)
+    if (!response?.ok) {
+      const status = response ? `HTTP ${response.status}` : 'network failure'
+      if (method === 'POST' && [401, 403, 404].includes(response?.status)) {
+        throw new Error(`npm rejected the identity (${status}). Configure the trusted publisher for release.yml at https://www.npmjs.com/package/${name}/access`)
+      }
+      throw new Error(`${service} identity check inconclusive (${status})`)
+    }
+    const body = await response.json().catch(() => null)
+    if (typeof body?.[field] !== 'string' || !body[field].trim()) throw new Error(`Invalid ${service} token response`)
+    return body[field]
+  }
+
+  const identity = new URL(url)
+  identity.searchParams.set('audience', 'npm:registry.npmjs.org')
+  const jwt = await requestToken(identity.href, 'GET', token, 'value', 'GitHub')
+  const exchange = `${DEFAULT_REGISTRY}-/npm/v1/oidc/token/exchange/package/${encodeURIComponent(name)}`
+  await requestToken(exchange, 'POST', jwt, 'token', 'npm')
+}
 
 export function buildRegistryUrl(name, version, registry = DEFAULT_REGISTRY) {
   const base = registry.endsWith('/') ? registry : `${registry}/`
@@ -52,6 +85,7 @@ async function fetchRegistryJson(url, { fetchFn, now, trace }) {
   trace(`GET ${requestUrl}`)
   try {
     const response = await fetchFn(requestUrl, {
+      signal: AbortSignal.timeout(15000),
       headers: { accept: 'application/json', 'cache-control': 'no-cache', 'user-agent': 'use-m release workflow' }
     })
     trace(`HTTP ${response.status} for ${requestUrl}`)
@@ -145,6 +179,17 @@ export function releaseExists({ run, repo, tag }) {
   return ghExists(run, ['release', 'view', tag, '--repo', repo, '--json', 'tagName'], `release ${tag}`)
 }
 
+// Never create a tag from an unverified response, including a stale 404
+// after a previous successful poll. Only an absent gitHead allows fallback.
+export function releaseTarget(npm, fallback) {
+  if (npm.status !== 'published') {
+    throw new Error(`Cannot verify npm publication before tagging: ${npm.error ?? npm.status}`)
+  }
+  const target = npm.gitHead ?? fallback
+  if (!/^[0-9a-f]{40}$/.test(target ?? '')) throw new Error('Missing or invalid npm release commit')
+  return target
+}
+
 export function releaseNotes(name, version) {
   return `npm: https://www.npmjs.com/package/${name}/v/${version}`
 }
@@ -183,6 +228,9 @@ export async function backfillReleases({ run, repo, name, registry, fetchFn = fe
   if (packument.status !== 'ok') {
     throw new Error(`could not read ${name} from the registry: ${packument.error ?? packument.status}`)
   }
+  if (!packument.body?.versions || !Object.keys(packument.body.versions).length) {
+    throw new Error(`Registry returned no versions for ${name}`)
+  }
   const repaired = []
   const skipped = []
   for (const [version, manifest] of Object.entries(packument.body.versions ?? {})) {
@@ -203,7 +251,8 @@ export async function backfillReleases({ run, repo, name, registry, fetchFn = fe
     await ensureRelease({ run, repo, name, version, target: gitHead, latest: false, dryRun, log })
     repaired.push(version)
   }
-  log(repaired.length ? `${dryRun ? 'Would repair' : 'Repaired'} releases: ${repaired.join(', ')}` : 'Every CI-published version has a tag and a GitHub release.')
+  if (skipped.length) log(`Skipped releases outside this branch: ${skipped.join(', ')}`)
+  if (repaired.length || !skipped.length) log(repaired.length ? `${dryRun ? 'Would repair' : 'Repaired'} releases: ${repaired.join(', ')}` : 'Every CI-published version has a tag and a GitHub release.')
   return { repaired, skipped }
 }
 
@@ -258,6 +307,12 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   const repo = options.repo ?? env.GITHUB_REPOSITORY
   const run = createRunner({ trace })
   const dryRun = options['dry-run'] === 'true'
+
+  if (command === 'preflight') {
+    await checkTrustedPublisher({ name, env })
+    console.log('npm verified the trusted publisher mapping. Direct publishing also requires npm publish under Allowed actions.')
+    return 0
+  }
 
   if (command === 'check-unpublished') {
     // Pull requests run this so a merge that would republish an existing
@@ -314,7 +369,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     // Tag the commit npm recorded, not the commit that happens to be building:
     // a repair run can happen on a later commit with the same version.
     const npm = await checkNpmVersion({ name, version, registry, trace })
-    const target = /^[0-9a-f]{40}$/.test(npm.gitHead ?? '') ? npm.gitHead : options.target
+    const target = releaseTarget(npm, options.target)
     await ensureRelease({ run, repo, name, version, target, latest: options.latest !== 'false', dryRun })
     return 0
   }
@@ -324,7 +379,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     return 0
   }
 
-  console.error('Usage: node scripts/npm-release.mjs <status|wait|release|backfill> [options]')
+  console.error('Usage: node scripts/npm-release.mjs <preflight|check-unpublished|status|wait|release|backfill> [options]')
   return 1
 }
 

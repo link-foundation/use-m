@@ -5,16 +5,19 @@ on:
     branches:
       - main
   pull_request:
+    types: [synchronize, ready_for_review]
     branches:
       - main
   workflow_dispatch:
+  schedule:
+    - cron: '23 6 * * 1'
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.action == 'synchronize' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
 
 # actions/checkout runs `git init` before any step could configure Git; this
 # sets the default branch for it and silences the "master" hint in every job.
@@ -30,7 +33,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -42,18 +45,82 @@ jobs:
       - name: Run actionlint
         uses: docker://rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 # v1.7.12
         with:
-          args: -color
+          # actionlint 1.7.12 predates GitHub's queue option for writers.
+          args: -color -ignore "unexpected key .queue. for .concurrency. section"
 
       # Reproduce locally:
-      #   pipx run zizmor==1.29.0 --config .github/zizmor.yml --min-confidence low .github/workflows
+      #   pipx run zizmor==1.30.1 --config .github/zizmor.yml --min-confidence low .github/workflows
       - name: Run zizmor
-        uses: zizmorcore/zizmor-action@v0.6.2
+        uses: zizmorcore/zizmor-action@v0.8.1
         with:
           advanced-security: false
           annotations: true
           config: .github/zizmor.yml
           min-confidence: low
-          version: 1.29.0
+          version: 1.30.1
+
+  quality:
+    name: Check repository and audit lockfiles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the PR merge includes the latest main
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor FETCH_HEAD HEAD || {
+            echo "::error::The tested merge is stale. Update the branch with main and rerun CI."
+            exit 1
+          }
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+          package-manager-cache: false
+
+      - name: Audit all committed npm locks including build tools
+        run: |
+          set -o pipefail
+          git ls-files -z -- 'package-lock.json' '*/package-lock.json' | while IFS= read -r -d '' lock; do
+            echo "Auditing $lock"
+            npm audit --prefix "$(dirname "$lock")" --package-lock-only --audit-level=high
+          done
+          npm audit --omit=dev --package-lock-only --audit-level=low
+
+      - name: Scan tracked files and archived logs for secrets
+        run: |
+          curl -fsSL --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o "$RUNNER_TEMP/gitleaks.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" dir --redact --max-archive-depth 1 --no-banner .
+
+      - name: Run static checks and CI regression tests
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check:ci
+          npm pack --dry-run --json --ignore-scripts | node scripts/check-tarball.mjs
+
+  release-preflight:
+    name: Check npm trusted publishing prerequisites
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify npm accepts this workflow for the package
+        run: node scripts/npm-release.mjs preflight
 
   version-check:
     name: Check the package version is unpublished
@@ -62,12 +129,12 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24.x
           package-manager-cache: false
@@ -78,17 +145,21 @@ jobs:
         run: node scripts/npm-release.mjs check-unpublished
 
   test:
+    needs: [workflow-lint, quality, version-check, release-preflight]
+    if: >-
+      !cancelled() && needs.workflow-lint.result == 'success' && needs.quality.result == 'success' &&
+      ((github.event_name == 'pull_request' && !github.event.pull_request.draft && needs.version-check.result == 'success') ||
+       (github.event_name == 'push' && needs.release-preflight.result == 'success') ||
+       github.event_name == 'workflow_dispatch')
     name: Test on ${{ matrix.runtime == 'node' && format('Node.js {0}', matrix.node-version) || matrix.runtime }} (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    # macos-latest exhausted the ARM pool in run 52531879640. Use Intel
+    # for portable tests and switch pools on the first automatic retry.
+    runs-on: ${{ matrix.os == 'macos-26-intel' && github.run_attempt == 2 && github.triggering_actor == 'github-actions[bot]' && 'macos-26' || matrix.os }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        # The floating Ubuntu label moves to Ubuntu 26 from 2026-10-19 and
-        # announced it in a notice on every job
-        # (https://github.com/actions/runner-images/issues/14748); the Linux
-        # image is pinned so that move is a reviewed change, not a surprise.
-        os: [ubuntu-24.04, macos-latest, windows-latest]
+        os: [ubuntu-24.04, macos-26-intel, windows-2025]
         runtime: [node, bun, deno]
         # Every Node.js line users still run: the supported built-in modules are
         # read from the runtime instead of a table inside use-m, so what each
@@ -108,15 +179,24 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      # Puppeteer 25 needs Node >=22.12 for installation. Install once
+      # under 24, then select the runtime under test (including Node 20).
+      - name: Setup Node.js for tooling
+        uses: actions/setup-node@v7
         with:
-          node-version: ${{ matrix.node-version }}
-          cache: npm
+          node-version: 24.x
+          package-manager-cache: false
+
+      - name: Restore npm downloads
+        id: npm-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/npm-cache
+          key: root-npm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
 
       - name: Setup Bun
         if: matrix.runtime == 'bun'
@@ -131,11 +211,33 @@ jobs:
           deno-version: v2.x
 
       - name: Install dependencies
+        env:
+          npm_config_cache: ${{ runner.temp }}/npm-cache
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
         run: npm ci --no-audit --no-fund
 
-      - name: Audit production dependencies
-        if: matrix.runtime == 'node' && matrix.os == 'ubuntu-24.04' && matrix.node-version == '24.x'
-        run: npm audit --omit=dev
+      - name: Install and verify Puppeteer's pinned Chrome
+        if: matrix.runtime != 'deno'
+        timeout-minutes: 5
+        run: node scripts/prepare-chrome.mjs
+
+      # All five runtimes share an immutable key per platform. Only the
+      # default branch's Node 24 job should populate it after a miss.
+      - name: Save npm downloads
+        if: >-
+          github.event_name == 'push' && matrix.runtime == 'node' &&
+          matrix.node-version == '24.x' && steps.npm-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/npm-cache
+          key: ${{ steps.npm-cache.outputs.cache-primary-key }}
+
+      - name: Select Node.js under test
+        if: matrix.runtime == 'node' && matrix.node-version != '24.x'
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          package-manager-cache: false
 
       - name: Verify missing fetch through the shebang
         if: matrix.runtime == 'node'
@@ -143,35 +245,51 @@ jobs:
         run: ./experiments/test-polyfill-no-fetch.mjs
 
       - name: Run Node.js tests
+        timeout-minutes: 15
         if: matrix.runtime == 'node'
         run: npm test -- --runInBand
 
       # Same 30 s per-test budget as jest.config.js. Bun reads the global
       # timeout only from this flag; bunfig.toml has no such setting.
       - name: Run Bun tests
+        timeout-minutes: 15
         if: matrix.runtime == 'bun'
         run: bun test --timeout 30000
 
-      - name: Run Deno tests
+      # Retry network imports only. A failed assertion must remain red.
+      - name: Prepare Deno test dependencies
+        timeout-minutes: 5
         if: matrix.runtime == 'deno'
         shell: bash
         run: |
           for attempt in 1 2 3; do
-            deno test --allow-net --allow-env --allow-run --allow-read --allow-write --allow-sys && exit 0
+            deno test --no-run && exit 0
             status=$?
 
             if [ "$attempt" = "3" ]; then
               exit "$status"
             fi
 
-            echo "Deno tests failed on attempt ${attempt}/3; retrying after a short delay."
+            echo "Deno dependency preparation failed on attempt ${attempt}/3; retrying after a short delay."
             sleep $((attempt * 15))
           done
 
+      - name: Run Deno tests
+        timeout-minutes: 15
+        if: matrix.runtime == 'deno'
+        run: deno test --allow-net --allow-env --allow-run --allow-read --allow-write --allow-sys
+
   publish:
     name: Publish to npm
-    needs: [test]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.test.result == 'success'
+    needs: [workflow-lint, quality, release-preflight, test]
+    concurrency:
+      group: publish-${{ github.repository }}
+      cancel-in-progress: false
+      queue: max
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && github.event_name == 'push' &&
+      needs.workflow-lint.result == 'success' && needs.quality.result == 'success' &&
+      needs.release-preflight.result == 'success' && needs.test.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -183,20 +301,25 @@ jobs:
       # for a version is on main. Tags and releases are created through the
       # GitHub API, so the checkout keeps no credentials.
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Setup Node.js for release
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: 24.x
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
       - name: Install dependencies
+        env:
+          PUPPETEER_SKIP_DOWNLOAD: 'true'
         run: npm ci --no-audit --no-fund
+
+      - name: Verify only use-m is publishable
+        run: npm run check:packages
 
       # An unreachable registry fails this step instead of being read as "not
       # published" and walking into a publish conflict.
@@ -237,7 +360,18 @@ jobs:
 
       - name: Publish to npm
         if: steps.npm-version.outputs.exists == 'false'
-        run: npm publish --access public --provenance
+        # A previous upload can still be staged when a job is rerun. Only
+        # this precise conflict advances to verification. Never retry a write.
+        run: |
+          log="$RUNNER_TEMP/npm-publish.log"
+          if npm publish --access public --provenance > "$log" 2>&1; then
+            cat "$log"
+          elif grep -qi 'E409' "$log" && grep -Eqi 'cannot publish over (the )?previously staged version' "$log"; then
+            echo "This version is staged. Waiting for registry verification."
+          else
+            cat "$log"
+            exit 1
+          fi
 
       # npm accepts the upload immediately but serves the version minutes
       # later (8.16.1: 2.6 min, 8.16.2: 5.2 min). Waiting up to 15 minutes
@@ -258,26 +392,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/npm-release.mjs backfill
 
-  # Single status to watch: fails when any job failed or was cancelled, which
-  # includes jobs killed by timeout-minutes. Skipped jobs (publish on pull
-  # requests, version-check on main) are expected.
   pipeline-status:
     name: Pipeline status
     if: '!cancelled()'
-    needs: [workflow-lint, version-check, test, publish]
+    needs: [workflow-lint, quality, release-preflight, version-check, test, publish]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      # Only success and skipped count as passing. GitHub also reports results
-      # such as "abandoned" when a runner never finishes a matrix job; on the
-      # 8.17.1 merge that skipped the npm release while this job passed.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Fail when a required job did not succeed
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
-        run: |
-          echo "$NEEDS_JSON" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          failed=$(echo "$NEEDS_JSON" | jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key) (\(.value.result))"')
-          if [ -n "$failed" ]; then
-            echo "::error::Jobs that did not succeed: $(echo "$failed" | paste -sd, -)"
-            exit 1
-          fi
+          DRAFT: ${{ github.event.pull_request.draft }}
+        run: node scripts/check-pipeline-status.mjs

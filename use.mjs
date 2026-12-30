@@ -73,6 +73,33 @@ const npmSemver = (() => {
       9007199254740991;
       var MAX_SAFE_COMPONENT_LENGTH = 16;
       var MAX_SAFE_BUILD_LENGTH = MAX_LENGTH - 6;
+      var WHITESPACE_CHARACTERS = [
+        "	",
+        "\n",
+        "\v",
+        "\f",
+        "\r",
+        " ",
+        "\xA0",
+        "\u1680",
+        "\u2000",
+        "\u2001",
+        "\u2002",
+        "\u2003",
+        "\u2004",
+        "\u2005",
+        "\u2006",
+        "\u2007",
+        "\u2008",
+        "\u2009",
+        "\u200A",
+        "\u2028",
+        "\u2029",
+        "\u202F",
+        "\u205F",
+        "\u3000",
+        "\uFEFF"
+      ];
       var RELEASE_TYPES = [
         "major",
         "premajor",
@@ -87,6 +114,7 @@ const npmSemver = (() => {
         MAX_SAFE_COMPONENT_LENGTH,
         MAX_SAFE_BUILD_LENGTH,
         MAX_SAFE_INTEGER,
+        WHITESPACE_CHARACTERS,
         RELEASE_TYPES,
         SEMVER_SPEC_VERSION,
         FLAG_INCLUDE_PRERELEASE: 1,
@@ -825,6 +853,197 @@ const npmSemver = (() => {
     }
   });
 
+  // node_modules/semver/internal/trim-comparator-whitespace.js
+  var require_trim_comparator_whitespace = __commonJS({
+    "node_modules/semver/internal/trim-comparator-whitespace.js"(exports, module) {
+      "use strict";
+      var {
+        MAX_LENGTH,
+        MAX_SAFE_BUILD_LENGTH,
+        WHITESPACE_CHARACTERS
+      } = require_constants();
+      var whitespace = new Uint8Array(65536);
+      for (const char of WHITESPACE_CHARACTERS) {
+        whitespace[char.charCodeAt(0)] = 1;
+      }
+      var isWhitespace = (char) => char !== void 0 && whitespace[char.charCodeAt(0)] === 1;
+      var isVersionPrefix = (char) => char === "v" || char === "=" || isWhitespace(char);
+      var isDigit = (char) => char !== void 0 && char >= "0" && char <= "9";
+      var isLetter = (char) => char !== void 0 && (char >= "a" && char <= "z" || char >= "A" && char <= "Z");
+      var isIdentifierCharacter = (char) => isDigit(char) || isLetter(char) || char === "-";
+      var isVersionStart = (char) => isDigit(char) || char === "x" || char === "X" || char === "*";
+      var findDigitsEndIndex = (range, start, limit, digitRuns) => {
+        if (!isDigit(range[start])) {
+          return start;
+        }
+        if (start >= digitRuns.start && start < digitRuns.end) {
+          return Math.min(start + limit, digitRuns.end);
+        }
+        if (start >= digitRuns.previousStart && start < digitRuns.previousEnd) {
+          return Math.min(start + limit, digitRuns.previousEnd);
+        }
+        let end = start + 1;
+        while (isDigit(range[end])) {
+          end++;
+        }
+        digitRuns.previousStart = digitRuns.start;
+        digitRuns.previousEnd = digitRuns.end;
+        digitRuns.start = start;
+        digitRuns.end = end;
+        return Math.min(start + limit, end);
+      };
+      var findVersionNumberEndIndex = (range, start, loose, digitRuns) => {
+        if (!loose && range[start] === "0") {
+          return start + 1;
+        }
+        return findDigitsEndIndex(range, start, loose ? MAX_LENGTH : MAX_LENGTH + 1, digitRuns);
+      };
+      var findPrereleaseIdentifierEndIndex = (range, start, loose, digitRuns) => {
+        const digitsEnd = findDigitsEndIndex(range, start, MAX_LENGTH, digitRuns);
+        if (isLetter(range[digitsEnd]) || range[digitsEnd] === "-") {
+          let end = digitsEnd + 1;
+          const limit = end + MAX_SAFE_BUILD_LENGTH;
+          while (end < limit && isIdentifierCharacter(range[end])) {
+            end++;
+          }
+          return end;
+        }
+        return findVersionNumberEndIndex(range, start, loose, digitRuns);
+      };
+      var findPrereleaseEndIndex = (range, start, loose, digitRuns) => {
+        const hyphen = range[start] === "-";
+        if (!loose && !hyphen) {
+          return start;
+        }
+        const identifierStart = start + (hyphen ? 1 : 0);
+        let end = findPrereleaseIdentifierEndIndex(range, identifierStart, loose, digitRuns);
+        if (end === identifierStart) {
+          if (!loose || !hyphen) {
+            return start;
+          }
+          end = findPrereleaseIdentifierEndIndex(range, start, loose, digitRuns);
+        }
+        while (range[end] === ".") {
+          const next = findPrereleaseIdentifierEndIndex(range, end + 1, loose, digitRuns);
+          if (next === end + 1) {
+            break;
+          }
+          end = next;
+        }
+        return end;
+      };
+      var findBuildIdentifierEndIndex = (range, start) => {
+        let end = start;
+        while (end - start < MAX_SAFE_BUILD_LENGTH && isIdentifierCharacter(range[end])) {
+          end++;
+        }
+        return end;
+      };
+      var findBuildEndIndex = (range, start) => {
+        if (range[start] !== "+") {
+          return start;
+        }
+        let end = findBuildIdentifierEndIndex(range, start + 1);
+        if (end === start + 1) {
+          return start;
+        }
+        while (range[end] === ".") {
+          const next = findBuildIdentifierEndIndex(range, end + 1);
+          if (next === end + 1) {
+            break;
+          }
+          end = next;
+        }
+        return end;
+      };
+      var findLooseFullVersionEndIndex = (range, start, digitRuns) => {
+        let end = start;
+        for (let component = 0; component < 3; component++) {
+          const next = findVersionNumberEndIndex(range, end, true, digitRuns);
+          if (next === end) {
+            return start;
+          }
+          end = next;
+          if (component < 2) {
+            if (range[end] !== ".") {
+              return start;
+            }
+            end++;
+          }
+        }
+        const prereleaseEnd = findPrereleaseEndIndex(range, end, true, digitRuns);
+        return findBuildEndIndex(range, prereleaseEnd);
+      };
+      var findPartialVersionComponentEndIndex = (range, start, digitRuns) => {
+        if (isDigit(range[start])) {
+          return findVersionNumberEndIndex(range, start, false, digitRuns);
+        }
+        return isVersionStart(range[start]) ? start + 1 : start;
+      };
+      var findPartialVersionEndIndex = (range, start, digitRuns) => {
+        let end = findPartialVersionComponentEndIndex(range, start, digitRuns);
+        for (let component = 0; component < 2; component++) {
+          if (range[end] !== ".") {
+            return end;
+          }
+          const next = findPartialVersionComponentEndIndex(range, end + 1, digitRuns);
+          if (next === end + 1) {
+            return end;
+          }
+          end = next;
+        }
+        const prereleaseEnd = findPrereleaseEndIndex(range, end, false, digitRuns);
+        return findBuildEndIndex(range, prereleaseEnd);
+      };
+      var findVersionEndIndex = (range, start, digitRuns) => {
+        const fullVersionEnd = findLooseFullVersionEndIndex(range, start, digitRuns);
+        return fullVersionEnd !== start ? fullVersionEnd : findPartialVersionEndIndex(range, start, digitRuns);
+      };
+      var findRemovableWhitespaceIndex = (range, matchStart) => {
+        let position = matchStart;
+        if (isWhitespace(range[position])) {
+          position++;
+        }
+        if (range[position] === "<" || range[position] === ">") {
+          position++;
+        }
+        if (range[position] === "=") {
+          position++;
+        }
+        return isWhitespace(range[position]) ? position : -1;
+      };
+      var trimComparatorWhitespace = (range) => {
+        let result = "";
+        let copyFrom = 0;
+        let cursor = 0;
+        const digitRuns = { start: -1, end: -1, previousStart: -1, previousEnd: -1 };
+        while (cursor < range.length) {
+          const matchStart = cursor;
+          if (range[cursor] === "<" || range[cursor] === ">") {
+            cursor++;
+          } else if (!isVersionPrefix(range[cursor]) && !isVersionStart(range[cursor])) {
+            cursor++;
+            continue;
+          }
+          while (cursor < range.length && isVersionPrefix(range[cursor])) {
+            cursor++;
+          }
+          if (!isVersionStart(range[cursor])) {
+            continue;
+          }
+          const whitespacePosition = findRemovableWhitespaceIndex(range, matchStart);
+          if (whitespacePosition !== -1) {
+            result += range.slice(copyFrom, whitespacePosition);
+            copyFrom = whitespacePosition + 1;
+          }
+          cursor = findVersionEndIndex(range, cursor, digitRuns);
+        }
+        return result + range.slice(copyFrom);
+      };
+      module.exports = trimComparatorWhitespace;
+    }
+  });
+
   // node_modules/semver/classes/range.js
   var require_range = __commonJS({
     "node_modules/semver/classes/range.js"(exports, module) {
@@ -906,7 +1125,7 @@ const npmSemver = (() => {
           const hr = loose ? re[t.HYPHENRANGELOOSE] : re[t.HYPHENRANGE];
           range = range.replace(hr, hyphenReplace(this.options.includePrerelease));
           debug("hyphen replace", range);
-          range = range.replace(re[t.COMPARATORTRIM], comparatorTrimReplace);
+          range = trimComparatorWhitespace(range);
           debug("comparator trim", range);
           range = range.replace(re[t.TILDETRIM], tildeTrimReplace);
           debug("tilde trim", range);
@@ -976,11 +1195,11 @@ const npmSemver = (() => {
       var Comparator = require_comparator();
       var debug = require_debug();
       var SemVer = require_semver();
+      var trimComparatorWhitespace = require_trim_comparator_whitespace();
       var {
         safeRe: re,
         src,
         t,
-        comparatorTrimReplace,
         tildeTrimReplace,
         caretTrimReplace
       } = require_re();
@@ -1655,18 +1874,22 @@ const toAsyncFunction = (call, arity, name) => {
 // whose built-in differs from Node's. Anything left out uses the generic loader.
 const builtinOverrides = {
   'console': {
-    browser: () => ({ default: console, log: console.log, error: console.error, warn: console.warn, info: console.info })
+    browserInputs: () => [console, console.log, console.error, console.warn, console.info],
+    browser: (hostConsole, log, error, warn, info) => ({ default: hostConsole, log, error, warn, info })
   },
   'crypto': {
-    browser: () => ({ default: crypto, subtle: crypto.subtle })
+    browserInputs: () => [crypto, crypto.subtle],
+    browser: (hostCrypto, subtle) => ({ default: hostCrypto, subtle })
   },
   'url': {
-    browser: () => ({ default: URL, URL, URLSearchParams })
+    browserInputs: () => [URL, URLSearchParams],
+    browser: (URL, URLSearchParams) => ({ default: URL, URL, URLSearchParams })
   },
   // 'performance' is not a built-in module name: use-m maps it onto the
   // performance object, which lives in node:perf_hooks on the Node.js side.
   'performance': {
-    browser: () => ({ default: performance, now: performance.now.bind(performance) }),
+    browserInputs: () => [performance, performance.now],
+    browser: (hostPerformance, now) => ({ default: hostPerformance, now: now.bind(hostPerformance) }),
     node: () => import('node:perf_hooks').then(m => ({ default: m.performance, performance: m.performance, now: m.performance.now.bind(m.performance), ...m }))
   },
   // Bun and Deno expose `node:fs/promises` functions whose arity and
@@ -1834,6 +2057,202 @@ const createUnsupportedNodeError = (packageName, requestedVersion, newest, nodeV
   return error;
 };
 
+// Source fragment: the global executables npm links for use-m's npm aliases.
+// Generated bundles concatenate this file; do not import it directly.
+//
+// `npm install -g <alias>@npm:<package>@<version>` links every executable the
+// package declares into the one directory that all global packages share. Every
+// versioned alias of a package therefore competes for the same names (issue
+// #73), and an alias that use-m deletes after a failed install used to leave
+// its links pointing at nothing. npm refuses to replace a link that points
+// outside the package it installs (EEXIST), so one dangling link blocked every
+// later install of that package until someone deleted it by hand (issue #78).
+//
+// use-m keeps linking executables on the first attempt. `--no-bin-links` also
+// skips the `node_modules/.bin` links of dependencies, and install scripts such
+// as `prebuild-install || node-gyp rebuild` run those (see
+// experiments/issue-78/no-bin-links-dependency-scripts.sh).
+
+// read-cmd-shim's patterns for the shims npm writes for each executable on
+// Windows: `<name>.cmd`, `<name>.ps1` and the extensionless `<name>` (sh).
+const binShimTargetPatterns = {
+  '.cmd': /"%(?:~dp0|dp0%)\\([^"]+?)"\s+%[*]/,
+  '.ps1': /"[$]basedir[/]([^"]+?)"\s+[$]args/,
+  '': /"[$]basedir[/]([^"]+?)"\s+"[$]@"/,
+};
+// npm's shims are a few hundred bytes. Larger files are never read.
+const binShimMaxBytes = 64 * 1024;
+
+const createAliasBinLinks = ({ path, readdir, readFile, readlink, stat, unlink, debug }) => {
+  // npm links global executables into <prefix>/bin, next to
+  // <prefix>/lib/node_modules, on POSIX, and into <prefix> itself, next to
+  // <prefix>/node_modules, on Windows.
+  const getBinDirectory = (globalModulesPath) => {
+    const parent = path.dirname(globalModulesPath);
+    return path.basename(parent) === 'lib' ? path.join(path.dirname(parent), 'bin') : parent;
+  };
+
+  // Shims exist only on Windows or in a Windows-style prefix. POSIX bin
+  // directories such as /usr/bin are full of unrelated binaries that must not
+  // be read.
+  const readsShims = (globalModulesPath) =>
+    process.platform === 'win32' || getBinDirectory(globalModulesPath) === path.dirname(globalModulesPath);
+
+  // The absolute path an executable link or shim points at, or null when the
+  // entry is neither.
+  const readBinTarget = async (binPath, shims) => {
+    try {
+      return path.resolve(path.dirname(binPath), await readlink(binPath));
+    } catch {
+      if (!shims) {
+        return null;
+      }
+    }
+    try {
+      const stats = await stat(binPath);
+      if (!stats.isFile() || stats.size > binShimMaxBytes) {
+        return null;
+      }
+      const extension = path.extname(binPath).toLowerCase();
+      const pattern = binShimTargetPatterns[extension] ?? binShimTargetPatterns[''];
+      const match = (await readFile(binPath, 'utf8')).match(pattern);
+      return match ? path.resolve(path.dirname(binPath), match[1].replace(/\\/g, '/')) : null;
+    } catch {
+      return null;
+    }
+  };
+
+  // The top-level directory of the global root that contains `target`, or null
+  // when `target` lies outside the global root.
+  const getOwnerAlias = (globalModulesPath, target) => {
+    const relativeTarget = path.relative(globalModulesPath, target);
+    if (!relativeTarget
+      || path.isAbsolute(relativeTarget)
+      || relativeTarget === '..'
+      || relativeTarget.startsWith(`..${path.sep}`)) {
+      return null;
+    }
+    return relativeTarget.split(path.sep)[0];
+  };
+
+  // Any error other than "does not exist" counts as existing, so a link is
+  // never removed because of a permission problem or a transient failure.
+  const targetExists = async (target) => {
+    try {
+      await stat(target);
+      return true;
+    } catch (error) {
+      return error?.code !== 'ENOENT' && error?.code !== 'ENOTDIR';
+    }
+  };
+
+  // Ownership is decided from where the link points. A dangling link carries no
+  // package.json to read, and nothing else tells who created it.
+  const getAliasBinLink = async (binPath, globalModulesPath, shims = readsShims(globalModulesPath)) => {
+    const target = await readBinTarget(binPath, shims);
+    const ownerAlias = target && getOwnerAlias(globalModulesPath, target);
+    return ownerAlias ? { binPath, target, ownerAlias } : null;
+  };
+
+  const unlinkBin = async ({ binPath, target }, reason, shims) => {
+    // Other aliases use independent locks and can replace the executable
+    // while we check its owner. Recheck the link just before unlinking it.
+    if (await readBinTarget(binPath, shims) !== target) {
+      return false;
+    }
+    try {
+      await unlink(binPath);
+      debug(1, `removed ${reason} executable link ${binPath}`);
+      return true;
+    } catch (error) {
+      debug(1, `could not remove ${reason} executable link ${binPath}: ${error?.code ?? error}`);
+      return false;
+    }
+  };
+
+  // Best effort: unlink every global executable that points into the global
+  // root and that `owned(link)` accepts. Returns the removed paths.
+  const removeBinLinks = async (globalModulesPath, reason, owned) => {
+    const binDirectory = getBinDirectory(globalModulesPath);
+    const shims = readsShims(globalModulesPath);
+    let entries;
+    try {
+      entries = await readdir(binDirectory, { withFileTypes: true });
+    } catch (error) {
+      debug(2, `could not list executable directory ${binDirectory}: ${error?.code ?? error}`);
+      return [];
+    }
+    const removed = [];
+    for (const entry of entries) {
+      if (!entry.isSymbolicLink() && !(shims && entry.isFile())) {
+        continue;
+      }
+      const link = await getAliasBinLink(path.join(binDirectory, entry.name), globalModulesPath, shims);
+      if (link && await owned(link) && await unlinkBin(link, reason, shims)) {
+        removed.push(link.binPath);
+      }
+    }
+    return removed;
+  };
+
+  // Called whenever use-m deletes an alias directory, so the executables npm
+  // linked into it do not outlive it.
+  const removeAliasBinLinks = (packagePath) => {
+    const alias = path.basename(packagePath);
+    return removeBinLinks(path.dirname(packagePath), 'orphaned', async link => link.ownerAlias === alias);
+  };
+
+  // Flattened scoped names and packages containing "-v-" can share an
+  // alias prefix. A manifest, when present, must confirm ownership even
+  // for a broken executable. Only a missing manifest permits path-only
+  // recovery, and only when the executable target is also missing.
+  const classifyAliasBin = async (link, { globalModulesPath, aliasPrefix, packageName, alias }) => {
+    if (!link || link.ownerAlias === alias || !link.ownerAlias.startsWith(aliasPrefix)
+      || link.ownerAlias === aliasPrefix) {
+      return null;
+    }
+    const stale = !await targetExists(link.target);
+    try {
+      const manifest = JSON.parse(
+        await readFile(path.join(globalModulesPath, link.ownerAlias, 'package.json'), 'utf8')
+      );
+      if (manifest.name !== packageName) {
+        return null;
+      }
+    } catch (error) {
+      if (!stale || error?.code !== 'ENOENT') {
+        return null;
+      }
+    }
+    return { ...link, stale };
+  };
+
+  // Multiple bins can each block the retry. Apply the same ownership
+  // checks to every candidate as to the one npm reported.
+  const removeStaleAliasBinLinks = (context) => removeBinLinks(
+    context.globalModulesPath,
+    'stale',
+    async link => (await classifyAliasBin(link, context))?.stale
+  );
+
+  const findAliasBinConflict = async (errorText, context) => {
+    const pathMatch = errorText.match(/(?:^|\n)npm (?:error|ERR!) path ([^\r\n]+)/);
+    if (!/\bEEXIST\b/.test(errorText) || !pathMatch) {
+      return null;
+    }
+    // npm can report EEXIST for other files too. Never authorize cleanup
+    // or a forced retry based on a path outside the global bin directory.
+    const binPath = pathMatch[1].trim();
+    const { globalModulesPath } = context;
+    if (!path.isAbsolute(binPath) || path.relative(getBinDirectory(globalModulesPath), path.dirname(binPath))) {
+      return null;
+    }
+    return classifyAliasBin(await getAliasBinLink(binPath, globalModulesPath), context);
+  };
+
+  return { findAliasBinConflict, removeAliasBinLinks, removeStaleAliasBinLinks };
+};
+
 // Source fragment: built-in, npm, Bun, Deno, and CDN resolvers.
 // Generated bundles concatenate this file; do not import it directly.
 
@@ -1848,12 +2267,19 @@ const resolvers = {
     // Determine environment
     const isBrowser = typeof window !== 'undefined';
     const environment = isBrowser ? 'browser' : 'node';
+    const cacheKey = `builtin\0${environment}\0${moduleName}`;
 
-    const moduleFactory = builtinOverrides[moduleName]?.[environment];
+    const override = builtinOverrides[moduleName];
+    const moduleFactory = override?.[environment];
     if (moduleFactory) {
       try {
-        // Execute the factory function to get the module
-        return await moduleFactory();
+        if (isBrowser) {
+          // These wrappers capture host globals and methods, which a polyfill
+          // or test may replace after an earlier call.
+          const inputs = override.browserInputs();
+          return await reuseModuleLoad(cacheKey, () => moduleFactory(...inputs), inputs);
+        }
+        return await reuseModuleLoad(cacheKey, moduleFactory);
       } catch (error) {
         throw new Error(`Failed to load built-in module '${moduleName}' in ${environment} environment.`, { cause: error });
       }
@@ -1878,7 +2304,7 @@ const resolvers = {
     }
 
     try {
-      return await loadBuiltinModule(moduleName);
+      return await reuseModuleLoad(cacheKey, () => loadBuiltinModule(moduleName));
     } catch (error) {
       throw new Error(`Failed to load built-in module '${moduleName}' in ${environment} environment.`, { cause: error });
     }
@@ -1929,7 +2355,7 @@ const resolvers = {
     if (resolvedPath.endsWith('.json')) {
       try {
         // For JSON files, we need to use import assertions
-        const module = await import(resolvedPath, { with: { type: 'json' } });
+        const module = await importModuleNamespace(resolvedPath, true);
         return module.default || module;
       } catch (error) {
         // Fallback to baseUse if import assertions fail
@@ -2701,6 +3127,8 @@ const resolvers = {
       return true;
     };
 
+    const aliasBinLinks = createAliasBinLinks({ path, readdir, readFile, readlink, stat, unlink, debug });
+
     const removePackageAlias = async (packagePath, reason) => {
       try {
         await rm(packagePath, {
@@ -2712,6 +3140,8 @@ const resolvers = {
       } catch (error) {
         throw new Error(`Failed to remove ${reason} npm alias '${packagePath}'.`, { cause: error });
       }
+      // Keep working executables if deleting the alias itself failed.
+      await aliasBinLinks.removeAliasBinLinks(packagePath);
     };
 
     // A cross-process advisory lock over one alias directory. npm takes no lock
@@ -2815,70 +3245,53 @@ const resolvers = {
       error?.cause?.message
     ].filter(value => typeof value === 'string' && value.trim()).join('\n');
 
-    const getOwnedConflictingBinPath = async ({ error, alias, packageName, globalModulesPath }) => {
-      const errorText = getInstallErrorText(error);
-      const pathMatch = errorText.match(/(?:^|\n)npm error path ([^\r\n]+)/);
-      if (!/\bEEXIST\b/.test(errorText) || !pathMatch) {
-        return null;
-      }
-
-      const binPath = pathMatch[1].trim();
-      try {
-        const linkTarget = await readlink(binPath);
-        const resolvedTarget = path.resolve(path.dirname(binPath), linkTarget);
-        const relativeTarget = path.relative(globalModulesPath, resolvedTarget);
-        if (!relativeTarget
-          || path.isAbsolute(relativeTarget)
-          || relativeTarget === '..'
-          || relativeTarget.startsWith(`..${path.sep}`)) {
-          return null;
-        }
-
-        const [ownerAlias] = relativeTarget.split(path.sep);
-        const aliasPrefix = getAliasPrefix(packageName);
-        if (ownerAlias === alias || !ownerAlias.startsWith(aliasPrefix)) {
-          return null;
-        }
-
-        const ownerPackageJson = JSON.parse(
-          await readFile(path.join(globalModulesPath, ownerAlias, 'package.json'), 'utf8')
-        );
-        return ownerPackageJson.name === packageName ? binPath : null;
-      } catch {
-        return null;
-      }
-    };
-
     const installPackage = async ({ alias, packageName, version, packagePath, installContext, exclusive }) => {
       const failures = [];
+      const installArgument = quoteNpmArgument(`${alias}@npm:${packageName}@${version}`);
+      const binContext = {
+        alias,
+        aliasPrefix: getAliasPrefix(packageName),
+        packageName,
+        globalModulesPath: installContext.globalModulesPath
+      };
+      const findBinConflict = (error) => aliasBinLinks.findAliasBinConflict(getInstallErrorText(error), binContext);
       for (let attempt = 1; attempt <= installMaxAttempts; attempt++) {
         try {
           debug(1, `installing ${packageName}@${version} (attempt ${attempt}/${installMaxAttempts})`);
-          await execAsync(
-            `npm install -g ${quoteNpmArgument(`${alias}@npm:${packageName}@${version}`)}`,
-            { env: installContext.env }
-          );
+          await execAsync(`npm install -g ${installArgument}`, { env: installContext.env });
           debug(1, `installed ${packageName}@${version} as ${alias}`);
           return;
         } catch (error) {
           let failure = error;
           let details = formatInstallFailure(error);
-          const conflictingBinPath = await getOwnedConflictingBinPath({
-            error,
-            alias,
-            packageName,
-            globalModulesPath: installContext.globalModulesPath
-          });
-          if (conflictingBinPath) {
+          let conflict = await findBinConflict(error);
+          // A link into an alias that no longer exists is debris of an earlier
+          // failed install. Remove it and install normally, so this alias gets
+          // its own executables (issue #78).
+          if (conflict?.stale) {
+            const removed = await aliasBinLinks.removeStaleAliasBinLinks(binContext);
+            if (removed.length > 0) {
+              try {
+                await execAsync(`npm install -g ${installArgument}`, { env: installContext.env });
+                debug(1, `installed ${packageName}@${version} as ${alias} after removing stale executable links`);
+                return;
+              } catch (retryError) {
+                failure = retryError;
+                details += `\nRetry after removing stale executable links ${removed.map(binPath => `'${binPath}'`).join(', ')}: ${formatInstallFailure(retryError)}`;
+                conflict = await findBinConflict(retryError);
+              }
+            }
+          }
+          // Another alias of this package owns the executable (or a stale link
+          // could not be removed): install without linking executables, which
+          // leaves the existing one untouched (issue #73).
+          if (conflict) {
             try {
-              await execAsync(
-                `npm install -g --force --no-bin-links ${quoteNpmArgument(`${alias}@npm:${packageName}@${version}`)}`,
-                { env: installContext.env }
-              );
+              await execAsync(`npm install -g --force --no-bin-links ${installArgument}`, { env: installContext.env });
               return;
             } catch (retryError) {
               failure = retryError;
-              details += `\nSafe no-bin retry after verified conflict at '${conflictingBinPath}': ${formatInstallFailure(retryError)}`;
+              details += `\nSafe no-bin retry after verified conflict at '${conflict.binPath}': ${formatInstallFailure(retryError)}`;
             }
           }
           failures.push({ error: failure, details });
@@ -3235,6 +3648,93 @@ const networkResolverChain = ['esm', 'jspm', 'skypack']
 // Node.js), so packages that loaded before keep loading from the same place.
 const denoResolverChain = ['deno', 'jspm', 'skypack', 'denoNpm']
 
+// Share one size limit and one expiry timer across all loaders in this bundle.
+// Insertion order lets the timer remove expired entries without scanning hits.
+const moduleCache = new Map()
+const moduleCacheLimit = 256
+const moduleCacheTtlMs = 60_000
+let moduleCacheTimer
+const moduleCacheNow = typeof performance !== 'undefined' && typeof performance?.now === 'function'
+  ? performance.now.bind(performance)
+  : Date.now
+
+const scheduleModuleCacheExpiry = (delay) => {
+  moduleCacheTimer = setTimeout(() => {
+    moduleCacheTimer = undefined
+    const now = moduleCacheNow()
+    for (const [key, entry] of moduleCache) {
+      if (entry.expiresAt > now) {
+        scheduleModuleCacheExpiry(entry.expiresAt - now)
+        break
+      }
+      moduleCache.delete(key)
+    }
+  }, delay)
+  moduleCacheTimer?.unref?.()
+  if (typeof Deno !== 'undefined' && typeof moduleCacheTimer === 'number') {
+    Deno.unrefTimer?.(moduleCacheTimer)
+  }
+}
+
+const getModuleCacheEntry = (key) => {
+  const entry = moduleCache.get(key)
+  return entry && entry.expiresAt > moduleCacheNow() ? entry : undefined
+}
+
+const cacheModule = (key, value, inputs) => {
+  const entry = { value, inputs, expiresAt: moduleCacheNow() + moduleCacheTtlMs }
+  moduleCache.delete(key)
+  moduleCache.set(key, entry)
+  if (moduleCache.size > moduleCacheLimit) {
+    moduleCache.delete(moduleCache.keys().next().value)
+  }
+  if (moduleCacheTimer === undefined) {
+    scheduleModuleCacheExpiry(moduleCacheTtlMs)
+  }
+  return entry
+}
+
+const reuseModuleLoad = (key, load, inputs) => {
+  const cached = getModuleCacheEntry(key)
+  if (cached && (!inputs || (cached.inputs?.length === inputs.length &&
+      inputs.every((value, index) => Object.is(value, cached.inputs[index]))))) {
+    return cached.value
+  }
+
+  const pending = Promise.resolve().then(load)
+  const entry = cacheModule(key, pending, inputs)
+  pending.catch(() => {
+    if (moduleCache.get(key) === entry) moduleCache.delete(key)
+  })
+  return pending
+}
+
+let moduleLoaderId = 0
+const packageCacheOptions = new Set(['scriptPath', 'meta', 'specifierResolver', 'specifierResolvers'])
+let localPackageContext
+let localPackageContextId = 0
+
+const getPackageCacheKey = (loaderId, moduleSpecifier, resolverChain) => {
+  let contextId = 0
+  if ((resolverChain.includes('npm') || resolverChain.includes('bun')) &&
+      typeof process !== 'undefined' && typeof process.cwd === 'function' && process.env) {
+    // npm and Bun can resolve a different install root after a cwd or env
+    // change. Calls with explicit resolver options bypass this cache entirely.
+    const { env } = process
+    const context = JSON.stringify([process.cwd(), env.PATH, env.HOME, env.USERPROFILE, env.XDG_CACHE_HOME,
+      env.BUN_INSTALL, env.npm_config_prefix, env.NPM_CONFIG_PREFIX,
+      env.npm_config_registry, env.NPM_CONFIG_REGISTRY, env.USE_M_ENGINE_STRICT,
+      env.npm_config_userconfig, env.NPM_CONFIG_USERCONFIG,
+      env.npm_config_globalconfig, env.NPM_CONFIG_GLOBALCONFIG])
+    if (context !== localPackageContext) {
+      localPackageContext = context
+      localPackageContextId++
+    }
+    contextId = localPackageContextId
+  }
+  return JSON.stringify(['package', loaderId, moduleSpecifier, resolverChain, contextId])
+}
+
 // npm installs for the same alias must not overlap. `npm install -g` takes no
 // lock on the global prefix, so two runs writing the same alias directory delete
 // and re-extract each other's trees — the loser fails with ENOTEMPTY, and, worse,
@@ -3502,45 +4002,82 @@ const withDefaultAlias = (value) => {
   return value;
 };
 
+const importModuleNamespace = (modulePath, isJsonModule) => {
+  const load = () => isJsonModule
+    ? import(modulePath, { with: { type: 'json' } })
+    : import(modulePath);
+  if (typeof modulePath !== 'string') return load();
+
+  const key = `${isJsonModule ? 'json' : 'import'}\0${modulePath}`;
+  return reuseModuleLoad(key, load);
+};
+
+const callableNamespaces = new WeakMap()
+
+const withCallableDefault = (namespace) => {
+  if (callableNamespaces.has(namespace)) return callableNamespaces.get(namespace)
+
+  // A bound function can be called and constructed without introducing its own
+  // `prototype` property. Mirror the namespace's own properties so the proxy
+  // can report their original descriptors and export order, even when sealed.
+  const target = (function () {}).bind(null)
+  delete target.name
+  delete target.length
+  Object.setPrototypeOf(target, Object.getPrototypeOf(namespace))
+  Object.defineProperties(target, Object.getOwnPropertyDescriptors(namespace))
+  Object.preventExtensions(target)
+
+  const forwardsToDefault = (key) => key !== 'then' && typeof namespace.default === 'function'
+  const callable = new Proxy(target, {
+    apply: (_, receiver, args) => Reflect.apply(namespace.default, receiver, args),
+    construct: (_, args, newTarget) => {
+      const value = namespace.default
+      return Reflect.construct(value, args, newTarget === callable ? value : newTarget)
+    },
+    // Read named exports live, giving them precedence over properties on the
+    // function. An attached `then` is available through `.default` only, so
+    // returning the view from an async loader cannot introduce a new thenable.
+    get: (_, key) => {
+      if (key in namespace) return namespace[key]
+      return forwardsToDefault(key) ? namespace.default[key] : undefined
+    },
+    has: (_, key) => key in namespace || (forwardsToDefault(key) && key in namespace.default),
+    ownKeys: () => Reflect.ownKeys(namespace),
+    getOwnPropertyDescriptor: (_, key) => Reflect.getOwnPropertyDescriptor(namespace, key),
+    defineProperty: (_, key, descriptor) => Reflect.defineProperty(namespace, key, descriptor),
+    set: () => false,
+  })
+  callableNamespaces.set(namespace, callable)
+  return callable
+}
+
 const baseUse = async (modulePath) => {
   // Dynamically import the module
   try {
     const importSpecifier = nativeWindowsPathToFileUrl(modulePath);
     const isJsonModule = /\.json(?:[?#].*)?$/i.test(modulePath);
-    const module = isJsonModule
-      ? await import(importSpecifier, { with: { type: 'json' } })
-      : await import(importSpecifier);
+    // Cache the namespace so subsequent reads still see live ESM bindings.
+    const module = await importModuleNamespace(importSpecifier, isJsonModule);
 
-    // More robust default export handling for cross-environment compatibility
-    const keys = Object.keys(module);
+    const value = module.default
+    if (value === undefined) return module
 
-    // If it's a Module object with a default property, unwrap it
-    if (module.default !== undefined) {
-      // Check if this is likely a CommonJS module with only default export
-      if (keys.length === 1 && keys[0] === 'default') {
-        return withDefaultAlias(module.default);
-      }
+    const metadataKeys = new Set(['default', '__esModule'])
+    if (value === module['module.exports']) metadataKeys.add('module.exports')
+    const keys = Object.keys(module)
 
-      // Check if default is the main export and other keys are just function/module metadata
-      const metadataKeys = new Set([
-        'default', '__esModule', 'Symbol(Symbol.toStringTag)',
-        'length', 'name', 'prototype', 'constructor',
-        'toString', 'valueOf', 'hasOwnProperty', 'isPrototypeOf', 'propertyIsEnumerable'
-      ]);
-      if (module.default === module['module.exports']) {
-        metadataKeys.add('module.exports');
-      }
-
-      const nonMetadataKeys = keys.filter(key => !metadataKeys.has(key));
-
-      // If there are no significant non-metadata keys, return the default
-      if (nonMetadataKeys.length === 0) {
-        return withDefaultAlias(module.default);
-      }
+    if (typeof value === 'function') {
+      return keys.some(key => !metadataKeys.has(key))
+        ? withCallableDefault(module)
+        : withDefaultAlias(value)
     }
 
-    // Return the whole module if it has multiple meaningful exports or no default
-    return module;
+    // Preserve the legacy unwrapping rules for non-callable defaults.
+    for (const key of [
+      'Symbol(Symbol.toStringTag)', 'length', 'name', 'prototype', 'constructor',
+      'toString', 'valueOf', 'hasOwnProperty', 'isPrototypeOf', 'propertyIsEnumerable',
+    ]) metadataKeys.add(key)
+    return keys.some(key => !metadataKeys.has(key)) ? module : withDefaultAlias(value)
   } catch (error) {
     // Deno's npm ESM imports require file extensions for legacy subpaths that
     // Node resolves automatically. Honor its explicit .js suggestion while
@@ -3630,9 +4167,11 @@ const makeUse = async (options) => {
       pathResolver = (path) => path;
     }
   }
+  const loaderId = ++moduleLoaderId;
   return async (moduleSpecifier, providedCallerContext) => {
     const stack = new Error().stack;
-    const resolverOptions = providedCallerContext && typeof providedCallerContext === 'object'
+    const hasCallOptions = providedCallerContext && typeof providedCallerContext === 'object';
+    const resolverOptions = hasCallOptions
       ? { ...(options || {}), ...providedCallerContext } : options;
 
     // Use provided caller context or try to capture it from stack trace
@@ -3650,6 +4189,31 @@ const makeUse = async (options) => {
       return relativeModule;
     }
 
+    // Reuse a previously imported package's path before checking the install
+    // tree or retrying failed mirrors. Custom hooks and resolver settings can
+    // change results per call, so let those requests resolve directly.
+    const cacheKey = !hasCallOptions && importModule === baseUse &&
+      (!options || (Object.getPrototypeOf(options) === Object.prototype &&
+        Object.getOwnPropertyNames(options).every(key => packageCacheOptions.has(key)))) &&
+      resolverChain.every(resolver => typeof resolver === 'string')
+      ? getPackageCacheKey(loaderId, moduleSpecifier, resolverChain)
+      : undefined;
+    if (cacheKey !== undefined) {
+      const entry = getModuleCacheEntry(cacheKey);
+      if (entry) {
+        try {
+          return await baseUse(entry.value);
+        } catch {
+          if (moduleCache.get(cacheKey) === entry) moduleCache.delete(cacheKey);
+        }
+      }
+    }
+    const loadResolvedModule = async (modulePath) => {
+      const loaded = await importModule(modulePath);
+      if (cacheKey !== undefined) cacheModule(cacheKey, modulePath);
+      return loaded;
+    };
+
     // If not a built-in or relative module, resolve + import via the configured
     // resolver chain. A single-entry chain imports directly (preserving the
     // original behavior and error); a multi-entry chain falls back across CDN
@@ -3659,7 +4223,7 @@ const makeUse = async (options) => {
       const resolverFunction = toResolverFunction(resolver);
       const modulePath = await resolverFunction(moduleSpecifier, pathResolver, resolverOptions);
       try {
-        return await importModule(modulePath);
+        return await loadResolvedModule(modulePath);
       } catch (error) {
         if (resolver !== 'npm' || !isRecoverableNpmImportError(error, modulePath)) {
           throw error;
@@ -3669,14 +4233,14 @@ const makeUse = async (options) => {
           pathResolver,
           { ...(resolverOptions || {}), repair: true }
         );
-        return importModule(await cacheBustNpmModulePath(repairedModulePath));
+        return loadResolvedModule(await cacheBustNpmModulePath(repairedModulePath));
       }
     }
     return loadWithFallback(
       resolverChain,
       async (resolver) => {
         const modulePath = await toResolverFunction(resolver)(moduleSpecifier, pathResolver);
-        return importModule(modulePath);
+        return loadResolvedModule(modulePath);
       },
       {
         label: `import '${moduleSpecifier}' from any CDN mirror`,

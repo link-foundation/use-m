@@ -1,4 +1,6 @@
 import fs from 'node:fs'
+import { prepareChrome } from '../scripts/prepare-chrome.mjs'
+import { failures } from '../scripts/check-pipeline-status.mjs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, test } from '../src/test-adapter.mjs'
@@ -64,7 +66,13 @@ describe('release workflow policy', () => {
   })
 
   test('keeps CI and publishing in the trusted-publisher release workflow', () => {
-    expect(workflowFiles()).toEqual(['release.yml'])
+    expect(workflowFiles()).toEqual(['release.yml', 'rerun-unacquired.yml'])
+    const recovery = readText(path.join(workflowDir, 'rerun-unacquired.yml'))
+    expect(recovery).toContain('workflows: [CI/CD]')
+    expect(recovery).toContain('actions: write')
+    expect(recovery).toContain('run_attempt < 3')
+    expect(recovery).toContain('persist-credentials: false')
+    expect(recovery).not.toMatch(/npm publish|id-token: write|ref:|download-artifact|actions\/cache/)
     expect(fs.existsSync(releaseWorkflowPath)).toBe(true)
   })
 
@@ -77,15 +85,32 @@ describe('release workflow policy', () => {
     expect(workflowText.includes('uses: ./.github/workflows/test.yml')).toBe(false)
   })
 
+  test('checks the single-package policy before release and on direct npm publish', () => {
+    const publishJob = jobBlocks(readText(releaseWorkflowPath)).get('publish') || ''
+    const manifest = JSON.parse(readText(path.join(rootDir, 'package.json')))
+    expect(manifest.scripts['check:packages']).toBe('node scripts/check-publishable-packages.mjs')
+    expect(manifest.scripts.prepublishOnly).toBe(manifest.scripts['check:packages'])
+    expect(publishJob.indexOf('run: npm run check:packages')).toBeGreaterThan(0)
+    expect(publishJob.indexOf('run: npm run check:packages')).toBeLessThan(publishJob.indexOf('npm publish --access public'))
+  })
+
   test('runs tests before publishing and preserves main-branch release runs', () => {
     const workflowText = readText(releaseWorkflowPath)
     const jobs = jobBlocks(workflowText)
     const publishJob = jobs.get('publish') || ''
 
-    expect(workflowText.includes("cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}")).toBe(true)
+    expect(workflowText).toContain("cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}")
+    expect(workflowText).toContain('types: [synchronize, ready_for_review]')
+    expect(publishJob).toContain('cancel-in-progress: false')
+    expect(publishJob).toContain('queue: max')
+    const preflight = jobs.get('release-preflight')
+    expect(preflight).toContain("if: github.event_name == 'push'")
+    expect(preflight).toContain('id-token: write')
+    expect(preflight).toContain('node scripts/npm-release.mjs preflight')
+    expect(jobs.get('test')).toContain("needs.release-preflight.result == 'success'")
     expect(jobs.has('test')).toBe(true)
     expect(jobs.has('publish')).toBe(true)
-    expect(publishJob.includes('needs: [test]')).toBe(true)
+    expect(publishJob.includes('needs: [workflow-lint, quality, release-preflight, test]')).toBe(true)
     expect(publishJob.includes("github.ref == 'refs/heads/main'")).toBe(true)
     expect(publishJob.includes("needs.test.result == 'success'")).toBe(true)
   })
@@ -128,13 +153,33 @@ describe('release workflow policy', () => {
     expect(workflowText.includes('deno-version: v2.x')).toBe(true)
   })
 
+  test('documents the runtime versions used in CI', () => {
+    const testJob = jobBlocks(readText(releaseWorkflowPath)).get('test')
+    const nodeVersions = testJob.match(/^\s+node-version: \[([^\]]+)\]/m)[1]
+    const bunVersion = testJob.match(/^\s+bun-version: (\S+)/m)[1]
+    const denoVersion = testJob.match(/^\s+deno-version: v?(\S+)/m)[1]
+    const readme = readText(path.join(rootDir, 'README.md'))
+    const compatibility = readme.split('\n## Compatibility\n')[1].split('\n## ')[0]
+    const tableVersions = new Map(
+      Array.from(compatibility.matchAll(/^\| ([^|]+?) \| ([^|]+?) \|/gm),
+        ([, environment, versions]) => [environment, versions])
+    )
+
+    expect(readme).toContain('[Compatibility](#compatibility)')
+    expect(tableVersions.get('Node.js')).toBe(nodeVersions)
+    expect(tableVersions.get('Bun')).toBe(bunVersion === 'latest' ? 'Latest stable' : bunVersion)
+    expect(tableVersions.get('Deno')).toBe(denoVersion)
+  })
+
   test('covers every supported operating system and the missing-fetch shebang path', () => {
     const workflowText = readText(releaseWorkflowPath)
     const jobs = jobBlocks(workflowText)
     const testJob = jobs.get('test') || ''
     const packageJson = JSON.parse(readText(path.join(rootDir, 'package.json')))
 
-    expect(testJob.includes('os: [ubuntu-24.04, macos-latest, windows-latest]')).toBe(true)
+    expect(testJob.includes('os: [ubuntu-24.04, macos-26-intel, windows-2025]')).toBe(true)
+    expect(testJob).toContain("github.run_attempt == 2")
+    expect(testJob).toContain("github.triggering_actor == 'github-actions[bot]' && 'macos-26'")
     expect(testJob.includes('name: Verify missing fetch through the shebang')).toBe(true)
     expect(testJob.includes('shell: bash')).toBe(true)
     expect(testJob.includes('./experiments/test-polyfill-no-fetch.mjs')).toBe(true)
@@ -146,36 +191,89 @@ describe('release workflow policy', () => {
   test('keeps dependency install logs quiet while auditing shipped dependencies', () => {
     const workflowText = readText(releaseWorkflowPath)
 
-    expect(workflowText.match(/npm ci --no-audit --no-fund/g)).toHaveLength(2)
+    expect(workflowText.match(/npm ci --no-audit --no-fund/g)).toHaveLength(3)
     expect(workflowText.includes('npm audit --omit=dev')).toBe(true)
-    expect(workflowText.includes("matrix.runtime == 'node' && matrix.os == 'ubuntu-24.04'")).toBe(true)
+    expect(workflowText).toContain('--package-lock-only --audit-level=high')
+    expect(workflowText).toContain("git ls-files -z -- 'package-lock.json' '*/package-lock.json'")
+    expect(workflowText).toContain('schedule:')
+    expect(workflowText).toContain('npm run check:ci')
+  })
+
+  test('verifies Chrome for every Node and Bun job before switching runtimes', () => {
+    const job = jobBlocks(readText(releaseWorkflowPath)).get('test')
+    const install = job.indexOf('run: npm ci --no-audit --no-fund')
+    const prepare = job.indexOf('run: node scripts/prepare-chrome.mjs')
+    expect(install).toBeGreaterThan(0)
+    expect(prepare).toBeGreaterThan(install)
+    const setup = job.slice(job.indexOf('- name: Install dependencies'), prepare)
+    expect(setup).toContain("PUPPETEER_SKIP_DOWNLOAD: 'true'")
+    expect(setup).toContain("if: matrix.runtime != 'deno'")
+    for (const step of ['Select Node.js under test', 'Run Node.js tests', 'Run Bun tests']) {
+      expect(job.indexOf(`- name: ${step}`)).toBeGreaterThan(prepare)
+    }
+  })
+
+  test('retries a missing browser even after a successful installer exit', async () => {
+    const paths = [path.join(rootDir, 'missing-chrome'), process.execPath]
+    const delays = []
+    const executable = await prepareChrome({
+      install: () => paths.shift(),
+      wait: ms => delays.push(ms),
+      log: () => {}
+    })
+    expect(executable).toBe(process.execPath)
+    expect(delays).toEqual([5000])
+  })
+
+  test('fails setup after three unsuccessful Chrome installs', async () => {
+    let attempts = 0
+    const install = () => {
+      attempts++
+      throw new Error('download failed')
+    }
+    await expect(prepareChrome({ install, wait: () => {}, log: () => {} })).rejects.toThrow('download failed')
+    expect(attempts).toBe(3)
+  })
+
+  test('allows one npm cache writer per platform on main', () => {
+    const job = jobBlocks(readText(releaseWorkflowPath)).get('test')
+    expect(job).not.toContain('cache: npm')
+    expect(job).toContain('actions/cache/restore@')
+    expect(job.match(/actions\/cache\/save@/g)).toHaveLength(1)
+    const save = job.slice(job.indexOf('- name: Save npm downloads'), job.indexOf('uses: actions/cache/save@'))
+    expect(save).toContain("github.event_name == 'push' && matrix.runtime == 'node'")
+    expect(save).toContain("matrix.node-version == '24.x' && steps.npm-cache.outputs.cache-hit != 'true'")
+    expect(job).toContain('steps.npm-cache.outputs.cache-primary-key')
   })
 
   test('uses current action versions and explicit job timeouts', () => {
     const workflowText = readText(releaseWorkflowPath)
     const jobs = jobBlocks(workflowText)
 
-    expect(workflowText.includes('actions/checkout@v6')).toBe(true)
-    expect(workflowText.includes('actions/setup-node@v6')).toBe(true)
+    expect(workflowText.includes('actions/checkout@v7')).toBe(true)
+    expect(workflowText.includes('actions/setup-node@v7')).toBe(true)
     expect(/denoland\/setup-deno@[0-9a-f]{40} # v2\./.test(workflowText)).toBe(true)
     expect(/oven-sh\/setup-bun@[0-9a-f]{40} # v2\./.test(workflowText)).toBe(true)
     expect(/actions\/checkout@v4|actions\/setup-node@v4|actions\/upload-artifact@v4|denoland\/setup-deno@v1/.test(workflowText)).toBe(false)
 
     for (const [, jobText] of jobs) {
-      expect(/\n    timeout-minutes: \d+/.test(jobText)).toBe(true)
+      const minutes = Number(jobText.match(/\n    timeout-minutes: (\d+)/)?.[1])
+      expect(minutes > 0 && minutes <= 30).toBe(true)
     }
   })
 
-  test('retries Deno network-import tests without hiding persistent failures', () => {
+  test('retries Deno dependency preparation without retrying failed assertions', () => {
     const workflowText = readText(releaseWorkflowPath)
 
     expect(
       workflowText.includes(
-        "- name: Run Deno tests\n        if: matrix.runtime == 'deno'\n        shell: bash\n        run: |"
+        "- name: Prepare Deno test dependencies\n        timeout-minutes: 5\n        if: matrix.runtime == 'deno'\n        shell: bash\n        run: |"
       )
     ).toBe(true)
     expect(workflowText.includes('for attempt in 1 2 3; do')).toBe(true)
-    expect(workflowText.includes('Deno tests failed on attempt ${attempt}/3')).toBe(true)
+    expect(workflowText).toContain('deno test --no-run && exit 0')
+    expect(workflowText.match(/deno test --allow-net/g)).toHaveLength(1)
+    expect(workflowText.indexOf('deno test --allow-net')).toBeGreaterThan(workflowText.indexOf('          done'))
     expect(workflowText.includes('if [ "$attempt" = "3" ]; then')).toBe(true)
     expect(workflowText.includes('exit "$status"')).toBe(true)
   })
@@ -193,6 +291,8 @@ describe('release workflow policy', () => {
 
     expect(steps.every((index) => index > 0)).toBe(true)
     expect([...steps].sort((a, b) => a - b)).toEqual(steps)
+    expect(publishJob).toContain("grep -qi 'E409'")
+    expect(publishJob).toContain('previously staged version')
     expect(publishJob.includes('sleep 10')).toBe(false)
     expect(publishJob.includes('npm view')).toBe(false)
   })
@@ -227,7 +327,7 @@ describe('release workflow policy', () => {
     // actions/checkout otherwise prints Git's "master" default-branch hint.
     expect(workflowText.includes("env:\n  GIT_CONFIG_COUNT: '1'\n  GIT_CONFIG_KEY_0: init.defaultBranch\n  GIT_CONFIG_VALUE_0: main\n")).toBe(true)
     // No job pushes with git, so no checkout leaves a token in .git/config.
-    const checkouts = workflowText.match(/uses: actions\/checkout@v6\n        with:\n(?:          .*\n)*?          persist-credentials: false\n/g) || []
+    const checkouts = workflowText.match(/uses: actions\/checkout@v7\n        with:\n(?:          .*\n)*?          persist-credentials: false\n/g) || []
     expect(checkouts).toHaveLength(workflowText.match(/uses: actions\/checkout@/g).length)
   })
 
@@ -254,7 +354,21 @@ describe('release workflow policy', () => {
 
     expect(statusJob.includes("if: '!cancelled()'")).toBe(true)
     expect(statusJob.includes(`needs: [${otherJobs.join(', ')}]`)).toBe(true)
-    // Anything but success or skipped fails, including GitHub's "abandoned".
-    expect(statusJob.includes('select(.value.result != "success" and .value.result != "skipped")')).toBe(true)
+    expect(statusJob).toContain('node scripts/check-pipeline-status.mjs')
+    const main = Object.fromEntries(otherJobs.map(name => [name, { result: 'success' }]))
+    main['version-check'].result = 'skipped'
+    expect(failures(main, { event: 'push' })).toEqual([])
+    for (const result of ['failure', 'abandoned', 'timed_out', 'cancelled', 'skipped', 'unknown']) {
+      expect(failures({ ...main, test: { result } }, { event: 'push' })).toEqual([`test (${result})`])
+    }
+    main.publish.result = 'skipped'
+    expect(failures(main, { event: 'push' })).toEqual(['publish (skipped)'])
+    main['release-preflight'].result = 'skipped'
+    main['version-check'].result = 'success'
+    main.test.result = 'skipped'
+    expect(failures(main, { event: 'pull_request', draft: true })).toEqual([])
+    expect(failures(main, { event: 'pull_request' })).toEqual(['test (skipped)'])
+    expect(failures(main, { event: 'workflow_dispatch' })).toEqual(['test (skipped)'])
+    expect(failures(main, { event: 'schedule' })).toEqual([])
   })
 })

@@ -57,6 +57,20 @@ describe('test runner configuration', () => {
     expect(packageJson.allowScripts).toEqual({ esbuild: true, puppeteer: true })
   })
 
+  test('keeps Deno test tools aligned with npm without resolving browser dependencies', () => {
+    const deno = JSON.parse(readText('deno.json'))
+    const lock = JSON.parse(readText('package-lock.json'))
+    expect(deno.nodeModulesDir).toBe('none')
+    for (const tool of ['command-stream', 'esbuild']) {
+      expect(deno.imports[tool]).toBe(`npm:${tool}@${lock.packages[`node_modules/${tool}`].version}`)
+    }
+    // Literal imports in a skipped branch still pull the entire manifest
+    // into Deno's dependency graph, including Puppeteer's install script.
+    for (const file of fs.readdirSync(path.join(rootDir, 'tests')).filter(name => name.endsWith('-browser.test.mjs'))) {
+      expect(readText(`tests/${file}`)).not.toMatch(/import\(['"](?:puppeteer|express|browser-commander)['"]\)/)
+    }
+  })
+
   test('keeps the documented experimental VM modules flag without printing expected warnings', () => {
     // Jest needs --experimental-vm-modules for native ESM; the matching
     // ExperimentalWarning is expected and only buried real warnings in logs.
