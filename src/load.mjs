@@ -77,9 +77,9 @@ export function looksLikeUseModule(source) {
  * `TimeoutError` for `totalTimeoutMs`). The loader stops waiting even when a
  * custom `fetch` ignores the signal it is given.
  *
- * The error message never carries URL credentials or query parameter values
- * (they read `***`), nor the text of a long body that is not the module; the
- * original errors stay available, unchanged, in `errors`.
+ * The summary masks URL credentials, query values and fragments. It omits
+ * arbitrary response text and evaluation exceptions. Treat the original
+ * errors in `errors` and the caller's abort reason as private.
  *
  * @param {object} [options]
  * @param {typeof fetch} [options.fetch] - fetch implementation (defaults to globalThis.fetch)
@@ -117,7 +117,11 @@ export async function loadUseM(options = {}) {
     throw new TypeError('Cannot load use-m: `signal` must be an AbortSignal.');
   }
 
-  const deadline = createDeadline(callerSignal || undefined, totalTimeoutMs);
+  const deadline = createDeadline(callerSignal, totalTimeoutMs,
+    `the overall deadline of ${totalTimeoutMs}ms was exceeded`);
+  // Attempts run serially. Do not print exceptions from downloaded code, which
+  // can include arbitrary source text. Keep the original errors as data (#81).
+  let evaluating = false;
   try {
     // Delegate the retry/fallback loop to the shared engine; the per-source work
     // (fetch → validate body → eval → check `use` export) is the only
@@ -126,12 +130,16 @@ export async function loadUseM(options = {}) {
     return await loadWithFallback(
       sources,
       async (url) => {
+        evaluating = false;
         const source = await fetchSource(fetchImpl, url, timeoutMs, deadline.signal);
         if (!looksLikeUseModule(source)) {
           throw new Error(`response was not the use-m module (${describeRejectedBody(source)})`);
         }
-        const exported = await evaluate(source);
-        if (!exported || typeof exported.use !== 'function') {
+        evaluating = true;
+        const exported = await untilAborted(deadline.signal, () => evaluate(source));
+        const hasUse = exported && typeof exported.use === 'function';
+        evaluating = false;
+        if (!hasUse) {
           throw new Error('evaluated module did not export a `use` function');
         }
         return exported;
@@ -141,7 +149,7 @@ export async function loadUseM(options = {}) {
         retryDelayMs,
         signal: deadline.signal,
         describeSource: redactUrl,
-        redact: redactUrls,
+        redact: (text, prefix) => evaluating && prefix ? prefix + 'module evaluation failed' : redactUrls(text),
         label: 'load use-m from every CDN mirror',
         hint: 'This is usually a transient network or CDN outage — please check your connection and try again.',
       }
@@ -156,7 +164,7 @@ export async function loadUseM(options = {}) {
 // (or the attempt failed): `fetch` resolves as soon as the headers arrive, so
 // clearing them earlier would leave a stalled body unbounded (issue #80).
 async function fetchSource(fetchImpl, url, timeoutMs, parentSignal) {
-  const attempt = createAttempt(timeoutMs, parentSignal);
+  const attempt = createDeadline(parentSignal, timeoutMs, `request timed out after ${timeoutMs}ms`);
   let stage = 'while waiting for the response headers';
   try {
     const response = await untilAborted(
@@ -174,9 +182,7 @@ async function fetchSource(fetchImpl, url, timeoutMs, parentSignal) {
     return await untilAborted(attempt.signal, () => response.text());
   } catch (error) {
     if (attempt.timedOut()) {
-      const timeout = new Error(`request timed out after ${timeoutMs}ms ${stage}`);
-      timeout.name = 'TimeoutError';
-      throw timeout;
+      throw timeoutError(`request timed out after ${timeoutMs}ms ${stage}`);
     }
     if (parentSignal && parentSignal.aborted) {
       // The engine reports why loading stopped; this attempt only says where.
@@ -193,27 +199,21 @@ async function fetchSource(fetchImpl, url, timeoutMs, parentSignal) {
 // Settle with `start()`'s promise, or reject as soon as `signal` aborts —
 // whichever happens first — so a `fetch` or body read that ignores its signal
 // still cannot outlive the deadline. A late settlement is observed and ignored.
-function untilAborted(signal, start) {
-  const pending = new Promise((resolve) => resolve(start()));
-  if (!signal) return pending;
-  return new Promise((resolve, reject) => {
-    const onAbort = () => reject(abortReason(signal));
-    if (signal.aborted) {
-      onAbort();
-    } else {
-      signal.addEventListener('abort', onAbort, { once: true });
-    }
-    pending.then(
-      (value) => {
-        signal.removeEventListener('abort', onAbort);
-        resolve(value);
-      },
-      (error) => {
-        signal.removeEventListener('abort', onAbort);
-        reject(error);
-      }
-    );
+async function untilAborted(signal, start) {
+  if (!signal) return start();
+  if (signal.aborted) throw abortReason(signal);
+  let onAbort;
+  const aborted = new Promise((_, reject) => {
+    onAbort = () => reject(abortReason(signal));
+    signal.addEventListener('abort', onAbort, { once: true });
   });
+  try {
+    // Start inside the promise so a synchronous throw (even after aborting)
+    // is observed by the race alongside any late asynchronous rejection.
+    return await Promise.race([aborted, new Promise((resolve) => resolve(start()))]);
+  } finally {
+    signal.removeEventListener('abort', onAbort);
+  }
 }
 
 // Release the connection of a response whose body will not be read.
@@ -228,10 +228,9 @@ function discardBody(response) {
   }
 }
 
-// One attempt's abort signal: it aborts when the per-attempt timer fires or the
-// parent (caller/overall) signal aborts. Degrades to the parent signal where
-// AbortController is unavailable.
-function createAttempt(timeoutMs, parentSignal) {
+// Link a deadline to its parent. Give each fetch its own signal even with
+// timeoutMs disabled, so a later cancellation leaves completed requests alone.
+function createDeadline(parentSignal, timeoutMs, message) {
   if (typeof AbortController === 'undefined' || (!timeoutMs && !parentSignal)) {
     return { signal: parentSignal, clear: () => {}, timedOut: () => false };
   }
@@ -249,7 +248,7 @@ function createAttempt(timeoutMs, parentSignal) {
   const timer = timeoutMs
     ? setTimeout(() => {
       didTimeout = true;
-      controller.abort(timeoutError(`request timed out after ${timeoutMs}ms`));
+      controller.abort(timeoutError(message));
     }, timeoutMs)
     : undefined;
   return {
@@ -259,31 +258,6 @@ function createAttempt(timeoutMs, parentSignal) {
       if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
     },
     timedOut: () => didTimeout,
-  };
-}
-
-// The signal that bounds the whole load: it aborts when the caller's signal
-// aborts or `totalTimeoutMs` elapses, whichever comes first.
-function createDeadline(callerSignal, totalTimeoutMs) {
-  if (!totalTimeoutMs || typeof AbortController === 'undefined') {
-    return { signal: callerSignal, clear: () => {} };
-  }
-  const controller = new AbortController();
-  const onCallerAbort = () => controller.abort(abortReason(callerSignal));
-  if (callerSignal) {
-    if (callerSignal.aborted) onCallerAbort();
-    else callerSignal.addEventListener('abort', onCallerAbort, { once: true });
-  }
-  // Not unref()'d for the same reason as the per-attempt timer; always cleared.
-  const timer = setTimeout(() => {
-    controller.abort(timeoutError(`the overall deadline of ${totalTimeoutMs}ms was exceeded`));
-  }, totalTimeoutMs);
-  return {
-    signal: controller.signal,
-    clear: () => {
-      clearTimeout(timer);
-      if (callerSignal) callerSignal.removeEventListener('abort', onCallerAbort);
-    },
   };
 }
 
@@ -308,48 +282,55 @@ function isAbortSignal(value) {
     && typeof value.removeEventListener === 'function';
 }
 
-// What a rejected body was, for the error message. Short bodies (CDN error
-// text such as "Internal Server Error") and HTML page titles are quoted; a long
-// body of anything else is described only by its size, so the message never
-// repeats arbitrary content a mirror served.
+// Quote only recognized CDN status phrases, never arbitrary response text.
+// ERROR_BODY_PATTERN also matches "Cannot find package" with an arbitrary
+// suffix, so it cannot be used directly as a list of safe messages.
 function describeRejectedBody(source) {
   const text = typeof source === 'string' ? source.trim() : '';
-  if (text.length === 0) return 'got an empty body';
+  if (!text) return 'got an empty body';
   if (text.startsWith('<')) {
-    const title = /<title[^>]*>([^<]*)<\/title>/i.exec(text);
-    return title && title[1].trim() ? `got an HTML page titled "${clip(title[1])}"` : 'got an HTML page';
+    const title = /<title[^>]*>([^<]*)<\/title>/i.exec(text)?.[1].trim();
+    return title && isStatusPhrase(title) ? `got an HTML page titled "${title}"` : 'got an HTML page';
   }
-  if (text.length < 256 || ERROR_BODY_PATTERN.test(text)) return `got: "${clip(text)}"`;
+  if (isStatusPhrase(text)) return `got: "${text}"`;
   return `got ${text.length} characters that do not look like the module`;
 }
 
-function clip(text) {
-  return text.replace(/\s+/g, ' ').trim().slice(0, 80);
+function isStatusPhrase(text) {
+  const phrase = text.replace(/^[45]\d\d /, '');
+  return ERROR_BODY_PATTERN.test(phrase) && !/^cannot find package/i.test(phrase);
 }
 
 // Every URL in `text`, passed through `redactUrl`.
 function redactUrls(text) {
-  return String(text).replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s"'<>()]+/gi, (url) => redactUrl(url));
+  return String(text).replace(/(?:\b[a-z][a-z0-9+.-]*:)?\/\/[^\s"<>]+/gi, (url) => redactUrl(url));
 }
 
 // Source label for error messages, without credentials: URL user info and
 // query parameter values are replaced with `***`.
 function redactUrl(source) {
   const text = String(source);
+  const relative = text.startsWith('//');
   let url;
   try {
-    url = new URL(text);
+    url = new URL(relative ? 'https:' + text : text);
   } catch {
-    return text;
+    // Relative URLs are valid fetch targets in browsers.
+    return text.replace(/(\/\/)[^/]*@/, '$1***@').replace(/([?#]).*$/, '$1***');
   }
-  if (!url.username && !url.password && !url.search) return text;
+  if (url.protocol === 'data:') return 'data:***';
+  if (!url.username && !url.password && !url.search && !url.hash) return text;
+  if (url.hash) url.hash = '***';
   if (url.username || url.password) {
     url.username = '***';
     url.password = '';
   }
   if (url.search) {
-    const keys = [...new Set(url.searchParams.keys())];
-    url.search = keys.map((key) => `${encodeURIComponent(key)}=***`).join('&');
+    // A bare query can itself be a token.
+    url.search = url.search.slice(1).split('&').map((part) => {
+      const equals = part.indexOf('=');
+      return equals < 0 ? '***' : part.slice(0, equals + 1) + '***';
+    }).join('&');
   }
-  return url.href;
+  return relative ? url.href.slice('https:'.length) : url.href;
 }

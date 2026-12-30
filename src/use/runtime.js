@@ -27,8 +27,8 @@
 // @param {string} [options.label] - what we were trying to do (used in the error message)
 // @param {string} [options.hint] - extra guidance appended to the aggregated error
 // @param {AbortSignal} [options.signal] - stops further attempts and retry delays once aborted
-// @param {(text: string) => string} [options.redact] - rewrites each attempt's line and the stop
-//   reason before they join the message, e.g. to mask credentials; `errors` stays unchanged
+// @param {(text: string, prefix?: string) => string} [options.redact] - rewrites each attempt's line and the stop
+//   reason before they join the message. Only attempts have a source and attempt prefix.
 //
 // Once `options.signal` aborts, no further attempt starts and a pending retry
 // delay ends at once. The engine does not interrupt an attempt already in
@@ -62,7 +62,8 @@ const loadWithFallback = async (sources, load, options = {}) => {
         return await load(source, attempt)
       } catch (error) {
         errors.push(error)
-        failures.push(redact(`${describeSource(source)} (attempt ${attempt}/${maxAttemptsPerSource}): ${describeFailure(error)}`))
+        const prefix = `${describeSource(source)} (attempt ${attempt}/${maxAttemptsPerSource}): `
+        failures.push(redact(prefix + describeFailure(error), prefix))
         if (attempt < maxAttemptsPerSource && retryDelayMs > 0 && !isStopped()) {
           await abortableDelay(retryDelayMs * attempt, signal)
         }

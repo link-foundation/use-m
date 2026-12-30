@@ -215,6 +215,56 @@ describe(`${moduleName} loadUseM deadlines with a custom fetch`, () => {
     expect(result.error.message).toContain('request timed out after 50ms while reading the response body');
   });
 
+  test(`${moduleName} the overall deadline also bounds asynchronous evaluation`, async () => {
+    let calls = 0;
+    const result = await settle(loadUseM({
+      fetch: async () => ({ ok: true, text: async () => MODULE }),
+      evaluate: () => {
+        calls++;
+        return new Promise(() => {});
+      },
+      timeoutMs: 0, totalTimeoutMs: 50,
+    }));
+    expect(result.status).toBe('rejected');
+    expect(result.ms).toBeLessThan(PROMPT_MS);
+    expect(result.error.cause.name).toBe('TimeoutError');
+    expect(result.error.message).toContain('stopped after 1 of 9 planned attempts');
+    expect(calls).toBe(1);
+  });
+
+  test(`${moduleName} cancellation during evaluation wins over a late success`, async () => {
+    const controller = new AbortController();
+    const result = await settle(loadUseM({
+      fetch: async () => ({ ok: true, text: async () => MODULE }),
+      evaluate: () => {
+        controller.abort(new Error('cancelled'));
+        return { use() {} };
+      },
+      signal: controller.signal, totalTimeoutMs: 1000,
+    }));
+    expect(result.status).toBe('rejected');
+    expect(result.error.cause).toBe(controller.signal.reason);
+    expect(result.error.errors).toHaveLength(1);
+  });
+
+  test(`${moduleName} an overall deadline preserves earlier failures and stops at the current mirror`, async () => {
+    const signals = [];
+    const result = await settle(loadUseM({
+      fetch: async (url, { signal }) => {
+        signals.push(signal);
+        if (signals.length === 1) return { ok: false, status: 503 };
+        return new Promise(() => {});
+      },
+      maxAttemptsPerSource: 1, timeoutMs: 0, totalTimeoutMs: 50,
+    }));
+    expect(result.status).toBe('rejected');
+    expect(signals.map((signal) => signal.aborted)).toEqual([false, true]);
+    expect(result.error.errors.map((error) => error.message)).toEqual([
+      'HTTP 503', 'request aborted while waiting for the response headers',
+    ]);
+    expect(result.error.message).toContain('stopped after 2 of 3 planned attempts');
+  });
+
   test(`${moduleName} an already aborted signal rejects without fetching`, async () => {
     const controller = new AbortController();
     controller.abort(new Error('not needed any more'));
@@ -239,7 +289,11 @@ describe(`${moduleName} loadUseM deadlines with a custom fetch`, () => {
     };
     const result = await settle(loadUseM({
       fetch: leakyFetch,
-      sources: ['https://user:hunter2@mirror.invalid/use.js?token=s3cr3t'],
+      sources: [
+        'https://user:hunter2@mirror.invalid/use.js?token=s3cr3t',
+        '//user:hunter2@mirror.invalid/use.js?s3cr3t',
+        'https://mirror.invalid/use.js?token=one(two)s3cr3t',
+      ],
       maxAttemptsPerSource: 1,
     }));
     expect(result.status).toBe('rejected');
@@ -260,6 +314,25 @@ describe(`${moduleName} loadUseM deadlines with a custom fetch`, () => {
     expect(result.status).toBe('rejected');
     expect(result.error.message).not.toContain('private-content');
     expect(result.error.message).toContain(`got ${body.trim().length} characters that do not look like the module`);
+  });
+
+  test(`${moduleName} diagnostics omit arbitrary bodies, titles, URL fragments and evaluation text`, async () => {
+    const bodies = [
+      'short-private-value',
+      '<html><title>private-value</title></html>',
+      'Cannot find package private-value',
+      '/* use */ ' + ' '.repeat(300) + 'throw new Error("private-value")',
+    ];
+    const result = await settle(loadUseM({
+      fetch: async () => ({ ok: true, text: async () => bodies.shift() }),
+      sources: bodies.map((_, i) => `https://mirror.invalid/${i}#private-value`),
+      maxAttemptsPerSource: 1,
+    }));
+    expect(result.status).toBe('rejected');
+    expect(result.error.message).not.toContain('private-value');
+    expect(result.error.message).toContain('evaluation failed');
+    expect(result.error.errors).toHaveLength(4);
+    expect(result.error.errors[3].message).toBe('private-value');
   });
 
   test(`${moduleName} error messages still quote short CDN error bodies and HTML titles`, async () => {
