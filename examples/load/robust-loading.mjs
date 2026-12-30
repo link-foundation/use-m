@@ -34,8 +34,7 @@ async function loadUse(sources = [
       // Guard against CDN error bodies (HTML pages, "Internal Server Error", …)
       // that eval() would choke on. The real module is large and references `use`.
       if (source.length < 256 || source.trimStart().startsWith('<') || !source.includes('use')) {
-        const preview = source.slice(0, 80).replace(/\s+/g, ' ').trim();
-        throw new Error(`unexpected response body: "${preview}"`);
+        throw new Error(`unexpected response body (${source.length} characters)`);
       }
       const exported = eval(source);
       if (!exported || typeof exported.use !== 'function') {

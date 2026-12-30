@@ -194,7 +194,9 @@ const { use } = await loadUseM({
 });
 ```
 
-`timeoutMs` bounds each attempt until the whole response body has been read, so a mirror that sends its headers and then stalls the body cannot hang the loader. When `totalTimeoutMs` elapses or `signal` aborts, the attempt in progress is aborted, no further attempt or retry delay runs, and `loadUseM()` rejects at once. The error says why loading stopped and lists the attempts made so far, `error.errors` holds their errors, and `error.cause` is the abort reason (`signal.reason`, or a `TimeoutError` for `totalTimeoutMs`). Error messages replace URL credentials and query parameter values with `***` and never quote a long body that is not the module.
+`timeoutMs` covers the request through the last byte of the response. When an attempt times out, the loader can retry or move to the next mirror. Set `totalTimeoutMs` to limit the whole load, including backoff and asynchronous evaluation. Calling `controller.abort()` or reaching that deadline aborts the active fetch, ends any retry delay and prevents further attempts. Synchronous JavaScript runs to completion.
+
+The rejection lists the attempts made so far. On cancellation, `error.cause` is the caller's abort reason or a `TimeoutError` for the overall deadline. The summary masks URL credentials, query values and fragments. It reports recognized CDN status phrases and omits other response text and evaluation exceptions. Treat `error.errors` and `error.cause` as private because they preserve original errors. Avoid putting secrets in URL paths, custom fetch errors or abort reasons.
 
 **Option 2. Self-contained snippet.** This loader checks each mirror's response and tries each mirror once. You can paste it into a standalone script.
 
@@ -215,7 +217,7 @@ async function loadUse(sources = [
       // Guard against CDN error bodies (HTML pages, "Internal Server Error", …)
       // that eval() would choke on. The real module is large and references `use`.
       if (source.length < 256 || source.trimStart().startsWith('<') || !source.includes('use')) {
-        throw new Error(`unexpected response body: "${source.slice(0, 80).replace(/\s+/g, ' ').trim()}"`);
+        throw new Error(`unexpected response body (${source.length} characters)`);
       }
       const exported = eval(source);
       if (!exported || typeof exported.use !== 'function') throw new Error('module did not export a `use` function');
@@ -322,7 +324,7 @@ const data = await loadWithFallback(
 );
 ```
 
-Once `signal` aborts, `loadWithFallback` starts no further attempt and ends a pending retry delay at once; it does not interrupt an attempt in progress, so pass the same signal to the work inside `load`. The rejection then names why loading stopped (`stopped after 2 of 6 planned attempts because …`), lists the attempts made so far, and carries the abort reason as `cause`.
+When `signal` aborts, `loadWithFallback` ends any retry delay and skips the remaining attempts. Pass the same signal to the work inside `load` to interrupt an attempt in progress. The rejection then names why loading stopped (`stopped after 2 of 6 planned attempts because …`), lists the attempts made so far, and carries the abort reason as `cause`.
 
 A runnable, dependency-free demonstration lives in [`examples/load/shared-fallback-engine.mjs`](https://github.com/link-foundation/use-m/blob/main/examples/load/shared-fallback-engine.mjs).
 
